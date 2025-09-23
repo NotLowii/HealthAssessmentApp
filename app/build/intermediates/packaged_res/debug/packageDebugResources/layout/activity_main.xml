@@ -54,7 +54,7 @@
                     <!-- Short Description Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="300dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="100dp"
                         app:cardElevation="8dp"
                         app:cardCornerRadius="16dp"
                         app:cardBackgroundColor="@color/white"
@@ -68,6 +68,9 @@
                             android:fontFamily="@font/lato_regular"
                             android:lineSpacingExtra="4dp"
                             android:text="This app helps you assess your mental health with tools like PHQ-9 and GAD-7 questionnaires."
+                            android:layout_marginTop="15dp"
+                            android:layout_marginRight="10dp"
+                            android:layout_marginLeft="10dp"
                             android:textAlignment="center"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
@@ -76,12 +79,12 @@
                     <!-- Daily Advice Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="300dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="150dp"
                         app:cardElevation="8dp"
                         app:cardCornerRadius="16dp"
                         app:cardBackgroundColor="@color/white"
                         android:layout_marginBottom="70dp"
-                        android:padding="16dp">
+                        android:padding="40dp">
 
                         <TextView
                             android:id="@+id/dailyAdvice"
@@ -89,6 +92,9 @@
                             android:layout_height="wrap_content"
                             android:text="Tip of the day: Remember, small actions like practicing deep breathing, staying hydrated, and moving your body can have a big impact on your mental well-being."
                             android:textSize="16sp"
+                            android:layout_marginTop="20dp"
+                            android:layout_marginRight="10dp"
+                            android:layout_marginLeft="10dp"
                             android:textColor="@color/black"
                             android:lineSpacingExtra="4dp"
                             android:fontFamily="@font/lato_light"
@@ -103,8 +109,6 @@
                         android:text="Get Started"
                         android:background="@drawable/button_background"
                         android:textColor="@android:color/white"
-                        android:layout_marginTop="16dp"
-                        android:layout_marginBottom="80dp"
                         android:layout_gravity="center" />
                 </LinearLayout>
             </ScrollView>

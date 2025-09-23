@@ -3,9 +3,14 @@ package com.example.healthassessment.ui
 import android.content.Context
 import android.os.Bundle
 import android.text.TextUtils
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.databinding.ActivityChatBinding
 import kotlinx.coroutines.CoroutineScope
@@ -42,12 +47,15 @@ class ChatActivity : AppCompatActivity() {
 
         dbHelper = DatabaseHelper(this)
 
-        // ✅ Load chat history from DB first
+        // Load chat history from DB
         loadMessages()
 
-        adapter = ChatAdapter(messages)
+        adapter = ChatAdapter(messages, binding.recyclerViewChat)
         binding.recyclerViewChat.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewChat.adapter = adapter
+
+        // Scroll to bottom on initial load
+        binding.recyclerViewChat.scrollToPosition(messages.size - 1)
 
         binding.btnSend.setOnClickListener {
             val text = binding.etChatMessage.text?.toString()?.trim()
@@ -61,25 +69,19 @@ class ChatActivity : AppCompatActivity() {
     private fun loadMessages() {
         val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
         val userId = prefs.getLong("user_id", -1L)
-        val savedMessages = dbHelper.getMessages(userId) // implement getMessages(userId) in DatabaseHelper
+        val savedMessages = dbHelper.getMessages(userId)
         messages.clear()
         messages.addAll(savedMessages.map { ChatMessage(it.message, it.isUser) })
     }
 
     private fun sendMessage(userMessage: String) {
-        // Show progress bar while waiting
         binding.progressBar.visibility = View.VISIBLE
-
         val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
         val userId = prefs.getLong("user_id", -1L)
 
-        // Add user message immediately
         dbHelper.addMessage(userId, userMessage, true)
-        messages.add(ChatMessage(userMessage, true))
-        adapter.notifyItemInserted(messages.size - 1)
-        binding.recyclerViewChat.scrollToPosition(messages.size - 1)
+        adapter.addMessage(ChatMessage(userMessage, true)) // Auto-scroll handled in adapter
 
-        // Send request to Rasa
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val requestBodyJson = JSONObject().apply {
@@ -131,10 +133,44 @@ class ChatActivity : AppCompatActivity() {
     private suspend fun showBotMessage(userId: Long, message: String) {
         withContext(Dispatchers.Main) {
             dbHelper.addMessage(userId, message, false)
-            messages.add(ChatMessage(message, false))
-            adapter.notifyItemInserted(messages.size - 1)
-            binding.recyclerViewChat.scrollToPosition(messages.size - 1)
+            adapter.addMessage(ChatMessage(message, false)) // Auto-scroll handled in adapter
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.chat_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_clear_chat -> {
+                showClearChatConfirmation()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun showClearChatConfirmation() {
+        AlertDialog.Builder(this)
+            .setTitle("Clear Chat History")
+            .setMessage("Are you sure you want to clear the chat history?")
+            .setPositiveButton("Yes") { _, _ ->
+                clearChatHistory()
+            }
+            .setNegativeButton("No", null)
+            .show()
+    }
+
+    private fun clearChatHistory() {
+        val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
+        val userId = prefs.getLong("user_id", -1L)
+
+        dbHelper.clearMessages(userId)
+        messages.clear()
+        adapter.notifyDataSetChanged()
+        Toast.makeText(this, "Chat history cleared", Toast.LENGTH_SHORT).show()
     }
 
     data class ChatMessage(val message: String, val isUser: Boolean)

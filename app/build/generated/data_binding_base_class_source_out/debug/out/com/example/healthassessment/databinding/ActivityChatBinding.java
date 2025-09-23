@@ -4,7 +4,6 @@ package com.example.healthassessment.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import androidx.annotation.NonNull;
@@ -14,7 +13,8 @@ import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.example.healthassessment.R;
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.textfield.TextInputEditText;
 import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
@@ -24,10 +24,10 @@ public final class ActivityChatBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
-  public final MaterialButton btnSend;
+  public final FloatingActionButton btnSend;
 
   @NonNull
-  public final EditText etChatMessage;
+  public final TextInputEditText etChatMessage;
 
   @NonNull
   public final ProgressBar progressBar;
@@ -38,8 +38,8 @@ public final class ActivityChatBinding implements ViewBinding {
   @NonNull
   public final MaterialToolbar toolbarChat;
 
-  private ActivityChatBinding(@NonNull LinearLayout rootView, @NonNull MaterialButton btnSend,
-      @NonNull EditText etChatMessage, @NonNull ProgressBar progressBar,
+  private ActivityChatBinding(@NonNull LinearLayout rootView, @NonNull FloatingActionButton btnSend,
+      @NonNull TextInputEditText etChatMessage, @NonNull ProgressBar progressBar,
       @NonNull RecyclerView recyclerViewChat, @NonNull MaterialToolbar toolbarChat) {
     this.rootView = rootView;
     this.btnSend = btnSend;
@@ -77,13 +77,13 @@ public final class ActivityChatBinding implements ViewBinding {
     int id;
     missingId: {
       id = R.id.btnSend;
-      MaterialButton btnSend = ViewBindings.findChildViewById(rootView, id);
+      FloatingActionButton btnSend = ViewBindings.findChildViewById(rootView, id);
       if (btnSend == null) {
         break missingId;
       }
 
       id = R.id.etChatMessage;
-      EditText etChatMessage = ViewBindings.findChildViewById(rootView, id);
+      TextInputEditText etChatMessage = ViewBindings.findChildViewById(rootView, id);
       if (etChatMessage == null) {
         break missingId;
       }

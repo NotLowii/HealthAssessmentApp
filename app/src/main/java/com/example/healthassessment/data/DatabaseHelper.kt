@@ -5,13 +5,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-/**
- * Database helper to manage user accounts, consent, assessments, surveys and chat history.
- */
 class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        // Create tables
         val createUsers = """
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,7 +66,6 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // For simplicity drop existing tables and recreate
         db.execSQL("DROP TABLE IF EXISTS messages")
         db.execSQL("DROP TABLE IF EXISTS survey")
         db.execSQL("DROP TABLE IF EXISTS assessments")
@@ -88,38 +83,6 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return db.insert("users", null, values)
     }
 
-    fun addConsent(userId: Long) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put("user_id", userId)
-            put("consent_time", System.currentTimeMillis().toString())
-        }
-        db.insert("consent", null, values)
-    }
-
-    fun addAssessment(userId: Long, gadScore: Int, gadCategory: String, phqScore: Int, phqCategory: String): Long {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put("user_id", userId)
-            put("assessment_time", System.currentTimeMillis().toString())
-            put("gad7_score", gadScore)
-            put("gad7_category", gadCategory)
-            put("phq9_score", phqScore)
-            put("phq9_category", phqCategory)
-        }
-        return db.insert("assessments", null, values)
-    }
-
-    fun addSurvey(assessmentId: Long, rating: Int, feedback: String) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put("assessment_id", assessmentId)
-            put("usability_rating", rating)
-            put("feedback", feedback)
-        }
-        db.insert("survey", null, values)
-    }
-
     fun addMessage(userId: Long, message: String, isUser: Boolean) {
         val db = writableDatabase
         val values = ContentValues().apply {
@@ -129,6 +92,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             put("timestamp", System.currentTimeMillis().toString())
         }
         db.insert("messages", null, values)
+        db.close()
     }
 
     fun getMessages(userId: Long): List<MessageEntity> {
@@ -149,16 +113,30 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         }
 
         cursor.close()
+        db.close()
         return messages
     }
 
-    /** Model for chat messages stored in DB */
+    fun addConsent(userId: Long) {
+        val db = writableDatabase
+        val values = ContentValues().apply {
+            put("user_id", userId)
+            put("consent_time", System.currentTimeMillis().toString())
+        }
+        db.insert("consent", null, values)
+    }
+
+    fun clearMessages(userId: Long) {
+        val db = writableDatabase
+        db.delete("messages", "user_id = ?", arrayOf(userId.toString()))
+        db.close()
+    }
+
     data class MessageEntity(
         val message: String,
         val isUser: Boolean,
         val timestamp: String
     )
-
 
     companion object {
         private const val DB_NAME = "health_assessment.db"

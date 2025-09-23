@@ -1370,6 +1370,9 @@ color cardview_dark_background
 color cardview_light_background
 color cardview_shadow_end_color
 color cardview_shadow_start_color
+color chat_background
+color chat_input_background
+color colorPrimary
 color darker_blue
 color design_bottom_navigation_shadow_color
 color design_box_stroke_color
@@ -1417,6 +1420,7 @@ color error_color_material_dark
 color error_color_material_light
 color foreground_material_dark
 color foreground_material_light
+color gray
 color green_dark
 color green_light
 color highlighted_text_material_dark
@@ -2085,6 +2089,7 @@ color primary_text_disabled_material_light
 color purple_200
 color purple_500
 color purple_700
+color red_alert
 color ripple_material_dark
 color ripple_material_light
 color secondary_text_default_material_dark
@@ -3033,6 +3038,7 @@ drawable ic_mtrl_chip_checked_circle
 drawable ic_mtrl_chip_close_circle
 drawable ic_phone
 drawable ic_search_black_24
+drawable ic_send
 drawable m3_avd_hide_password
 drawable m3_avd_show_password
 drawable m3_bottom_sheet_drag_handle
@@ -3171,6 +3177,7 @@ id action_bar_root
 id action_bar_spinner
 id action_bar_subtitle
 id action_bar_title
+id action_clear_chat
 id action_container
 id action_context_bar
 id action_divider
@@ -3212,8 +3219,13 @@ id bounceBoth
 id bounceEnd
 id bounceStart
 id btnAcceptConsent
+id btnChatAI
+id btnDisagreeConsent
+id btnFinish
 id btnGetStarted
 id btnLogin
+id btnNext
+id btnPrevious
 id btnSend
 id btnSendMail
 id btnSubmitAssessment
@@ -3492,13 +3504,13 @@ id pressed
 id progressBar
 id progress_circular
 id progress_horizontal
-id questionContainer
 id radio
 id ratio
 id rectangles
 id recyclerViewChat
 id report_drawn
 id reverseSawtooth
+id rgOptions
 id right
 id rightToLeft
 id right_icon
@@ -3617,13 +3629,16 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
-id tvAssessmentIntro
 id tvConsent
+id tvConsentTitle
 id tvGuidanceEmail
 id tvGuidanceInfo
 id tvHeaderSubtitle
 id tvHeaderTitle
 id tvMessage
+id tvQuestion
+id tvResultDetails
+id tvResultTitle
 id tvTitle
 id unchecked
 id uniform
@@ -3770,6 +3785,7 @@ layout activity_consent
 layout activity_guidance
 layout activity_login
 layout activity_main
+layout activity_result
 layout custom_dialog
 layout design_bottom_navigation_item
 layout design_bottom_sheet_dialog
@@ -3853,6 +3869,7 @@ layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
 layout support_simple_spinner_dropdown_item
 menu activity_main_drawer
+menu chat_menu
 mipmap ic_launcher
 mipmap ic_launcher_foreground
 mipmap ic_launcher_round

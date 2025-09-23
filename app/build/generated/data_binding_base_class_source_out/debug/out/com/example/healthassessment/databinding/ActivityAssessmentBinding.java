@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,25 +23,34 @@ public final class ActivityAssessmentBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
+  public final Button btnNext;
+
+  @NonNull
+  public final Button btnPrevious;
+
+  @NonNull
   public final Button btnSubmitAssessment;
 
   @NonNull
-  public final LinearLayout questionContainer;
+  public final RadioGroup rgOptions;
 
   @NonNull
   public final MaterialToolbar toolbarAssessment;
 
   @NonNull
-  public final TextView tvAssessmentIntro;
+  public final TextView tvQuestion;
 
-  private ActivityAssessmentBinding(@NonNull LinearLayout rootView,
-      @NonNull Button btnSubmitAssessment, @NonNull LinearLayout questionContainer,
-      @NonNull MaterialToolbar toolbarAssessment, @NonNull TextView tvAssessmentIntro) {
+  private ActivityAssessmentBinding(@NonNull LinearLayout rootView, @NonNull Button btnNext,
+      @NonNull Button btnPrevious, @NonNull Button btnSubmitAssessment,
+      @NonNull RadioGroup rgOptions, @NonNull MaterialToolbar toolbarAssessment,
+      @NonNull TextView tvQuestion) {
     this.rootView = rootView;
+    this.btnNext = btnNext;
+    this.btnPrevious = btnPrevious;
     this.btnSubmitAssessment = btnSubmitAssessment;
-    this.questionContainer = questionContainer;
+    this.rgOptions = rgOptions;
     this.toolbarAssessment = toolbarAssessment;
-    this.tvAssessmentIntro = tvAssessmentIntro;
+    this.tvQuestion = tvQuestion;
   }
 
   @Override
@@ -70,15 +80,27 @@ public final class ActivityAssessmentBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btnNext;
+      Button btnNext = ViewBindings.findChildViewById(rootView, id);
+      if (btnNext == null) {
+        break missingId;
+      }
+
+      id = R.id.btnPrevious;
+      Button btnPrevious = ViewBindings.findChildViewById(rootView, id);
+      if (btnPrevious == null) {
+        break missingId;
+      }
+
       id = R.id.btnSubmitAssessment;
       Button btnSubmitAssessment = ViewBindings.findChildViewById(rootView, id);
       if (btnSubmitAssessment == null) {
         break missingId;
       }
 
-      id = R.id.questionContainer;
-      LinearLayout questionContainer = ViewBindings.findChildViewById(rootView, id);
-      if (questionContainer == null) {
+      id = R.id.rgOptions;
+      RadioGroup rgOptions = ViewBindings.findChildViewById(rootView, id);
+      if (rgOptions == null) {
         break missingId;
       }
 
@@ -88,14 +110,14 @@ public final class ActivityAssessmentBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.tvAssessmentIntro;
-      TextView tvAssessmentIntro = ViewBindings.findChildViewById(rootView, id);
-      if (tvAssessmentIntro == null) {
+      id = R.id.tvQuestion;
+      TextView tvQuestion = ViewBindings.findChildViewById(rootView, id);
+      if (tvQuestion == null) {
         break missingId;
       }
 
-      return new ActivityAssessmentBinding((LinearLayout) rootView, btnSubmitAssessment,
-          questionContainer, toolbarAssessment, tvAssessmentIntro);
+      return new ActivityAssessmentBinding((LinearLayout) rootView, btnNext, btnPrevious,
+          btnSubmitAssessment, rgOptions, toolbarAssessment, tvQuestion);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

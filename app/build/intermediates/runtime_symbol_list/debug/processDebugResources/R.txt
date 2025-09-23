@@ -1369,6 +1369,9 @@ int color cardview_dark_background 0x7f05002d
 int color cardview_light_background 0x7f05002e
 int color cardview_shadow_end_color 0x7f05002f
 int color cardview_shadow_start_color 0x7f050030
+int color chat_background 0x7f05030d
+int color chat_input_background 0x7f05030e
+int color colorPrimary 0x7f05030f
 int color darker_blue 0x7f050031
 int color design_bottom_navigation_shadow_color 0x7f050032
 int color design_box_stroke_color 0x7f050033
@@ -1416,6 +1419,7 @@ int color error_color_material_dark 0x7f05005c
 int color error_color_material_light 0x7f05005d
 int color foreground_material_dark 0x7f05005e
 int color foreground_material_light 0x7f05005f
+int color gray 0x7f050310
 int color green_dark 0x7f050060
 int color green_light 0x7f050061
 int color highlighted_text_material_dark 0x7f050062
@@ -2084,6 +2088,7 @@ int color primary_text_disabled_material_light 0x7f0502f8
 int color purple_200 0x7f0502f9
 int color purple_500 0x7f0502fa
 int color purple_700 0x7f0502fb
+int color red_alert 0x7f050311
 int color ripple_material_dark 0x7f0502fc
 int color ripple_material_light 0x7f0502fd
 int color secondary_text_default_material_dark 0x7f0502fe
@@ -3032,6 +3037,7 @@ int drawable ic_mtrl_chip_checked_circle 0x7f0700a4
 int drawable ic_mtrl_chip_close_circle 0x7f0700a5
 int drawable ic_phone 0x7f0700a6
 int drawable ic_search_black_24 0x7f0700a7
+int drawable ic_send 0x7f0700f7
 int drawable m3_avd_hide_password 0x7f0700a8
 int drawable m3_avd_show_password 0x7f0700a9
 int drawable m3_bottom_sheet_drag_handle 0x7f0700aa
@@ -3170,6 +3176,7 @@ int id action_bar_root 0x7f090036
 int id action_bar_spinner 0x7f090037
 int id action_bar_subtitle 0x7f090038
 int id action_bar_title 0x7f090039
+int id action_clear_chat 0x7f090221
 int id action_container 0x7f09003a
 int id action_context_bar 0x7f09003b
 int id action_divider 0x7f09003c
@@ -3211,8 +3218,13 @@ int id bounceBoth 0x7f09005f
 int id bounceEnd 0x7f090060
 int id bounceStart 0x7f090061
 int id btnAcceptConsent 0x7f090062
+int id btnChatAI 0x7f090222
+int id btnDisagreeConsent 0x7f090223
+int id btnFinish 0x7f090219
 int id btnGetStarted 0x7f090063
 int id btnLogin 0x7f090064
+int id btnNext 0x7f09021a
+int id btnPrevious 0x7f09021b
 int id btnSend 0x7f090065
 int id btnSendMail 0x7f090066
 int id btnSubmitAssessment 0x7f090067
@@ -3491,13 +3503,13 @@ int id pressed 0x7f090176
 int id progressBar 0x7f090177
 int id progress_circular 0x7f090178
 int id progress_horizontal 0x7f090179
-int id questionContainer 0x7f09017a
 int id radio 0x7f09017b
 int id ratio 0x7f09017c
 int id rectangles 0x7f09017d
 int id recyclerViewChat 0x7f09017e
 int id report_drawn 0x7f09017f
 int id reverseSawtooth 0x7f090180
+int id rgOptions 0x7f09021d
 int id right 0x7f090181
 int id rightToLeft 0x7f090182
 int id right_icon 0x7f090183
@@ -3616,13 +3628,16 @@ int id transition_position 0x7f0901f3
 int id transition_scene_layoutid_cache 0x7f0901f4
 int id transition_transform 0x7f0901f5
 int id triangle 0x7f0901f6
-int id tvAssessmentIntro 0x7f0901f7
 int id tvConsent 0x7f0901f8
+int id tvConsentTitle 0x7f090224
 int id tvGuidanceEmail 0x7f0901f9
 int id tvGuidanceInfo 0x7f0901fa
 int id tvHeaderSubtitle 0x7f0901fb
 int id tvHeaderTitle 0x7f0901fc
 int id tvMessage 0x7f0901fd
+int id tvQuestion 0x7f09021e
+int id tvResultDetails 0x7f09021f
+int id tvResultTitle 0x7f090220
 int id tvTitle 0x7f0901fe
 int id unchecked 0x7f0901ff
 int id uniform 0x7f090200
@@ -3769,6 +3784,7 @@ int layout activity_consent 0x7f0c001e
 int layout activity_guidance 0x7f0c001f
 int layout activity_login 0x7f0c0020
 int layout activity_main 0x7f0c0021
+int layout activity_result 0x7f0c0074
 int layout custom_dialog 0x7f0c0022
 int layout design_bottom_navigation_item 0x7f0c0023
 int layout design_bottom_sheet_dialog 0x7f0c0024
@@ -3852,6 +3868,7 @@ int layout select_dialog_multichoice_material 0x7f0c0071
 int layout select_dialog_singlechoice_material 0x7f0c0072
 int layout support_simple_spinner_dropdown_item 0x7f0c0073
 int menu activity_main_drawer 0x7f0e0000
+int menu chat_menu 0x7f0e0001
 int mipmap ic_launcher 0x7f0f0000
 int mipmap ic_launcher_foreground 0x7f0f0001
 int mipmap ic_launcher_round 0x7f0f0002

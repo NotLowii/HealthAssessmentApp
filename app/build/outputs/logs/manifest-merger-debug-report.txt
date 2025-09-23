@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-45:12
-INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-45:12
-INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-45:12
-INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-45:12
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-47:12
+INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-47:12
+INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-47:12
+INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:2:1-47:12
 MERGED from [androidx.databinding:viewbinding:8.4.1] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\85abd927da5d62d3889aa2c1b8ca630b\transformed\jetified-viewbinding-8.4.1\AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\0d90f991957b6d7b93e61f733c250f81\transformed\material-1.11.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\41de632fee1c897aa297786988cd77d6\transformed\constraintlayout-2.1.4\AndroidManifest.xml:2:1-11:12
@@ -61,8 +61,8 @@ ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessme
 	android:name
 		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:6:22-64
 application
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:8:5-43:19
-INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:8:5-43:19
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:8:5-45:19
+INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:8:5-45:19
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\0d90f991957b6d7b93e61f733c250f81\transformed\material-1.11.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.11.0] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\0d90f991957b6d7b93e61f733c250f81\transformed\material-1.11.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\cabar\.gradle\caches\9.0-milestone-1\transforms\41de632fee1c897aa297786988cd77d6\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
@@ -97,58 +97,62 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\cabar\.gradle\cach
 		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:14:9-54
 	android:networkSecurityConfig
 		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:15:9-69
+activity#com.example.healthassessment.ui.ResultActivity
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:17:9-55
+	android:name
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:17:19-52
 activity#com.example.healthassessment.ui.GuidanceActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:17:9-19:53
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:19:9-21:53
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:19:13-50
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:21:13-50
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:18:13-48
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:20:13-48
 activity#com.example.healthassessment.ui.ChatActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:20:9-22:49
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:22:9-24:49
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:22:13-46
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:24:13-46
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:21:13-44
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:23:13-44
 activity#com.example.healthassessment.ui.AssessmentActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:23:9-25:55
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:25:9-27:55
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:25:13-52
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:27:13-52
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:24:13-50
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:26:13-50
 activity#com.example.healthassessment.ui.ConsentActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:26:9-29:62
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:28:9-31:62
 	android:parentActivityName
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:29:13-59
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:31:13-59
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:28:13-50
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:30:13-50
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:27:13-47
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:29:13-47
 activity#com.example.healthassessment.ui.LoginActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:30:9-38:20
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:32:9-40:20
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:32:13-45
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:34:13-45
 	android:exported
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:33:13-36
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:35:13-36
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:31:13-45
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:33:13-45
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:34:13-37:29
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:36:13-39:29
 action#android.intent.action.MAIN
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:35:17-69
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:37:17-69
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:35:25-66
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:37:25-66
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:36:17-77
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:38:17-77
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:36:27-74
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:38:27-74
 activity#com.example.healthassessment.ui.MainActivity
-ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:39:9-42:62
+ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:41:9-44:62
 	android:parentActivityName
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:42:13-59
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:44:13-59
 	android:label
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:41:13-45
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:43:13-45
 	android:name
-		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:40:13-44
+		ADDED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml:42:13-44
 uses-sdk
 INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\cabar\Documents\Health-Assessment-App-Project\HealthAssessmentApp\app\src\main\AndroidManifest.xml

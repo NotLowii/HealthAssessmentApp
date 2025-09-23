@@ -14,7 +14,9 @@
         android:background="@color/purple_500"
         android:title="Guidance Contact"
         android:titleTextColor="@android:color/white"
-        app:navigationIcon="@drawable/ic_arrow_back" />
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:titleCentered="true"
+        android:elevation="6dp" />
 
     <!-- Scrollable Content -->
     <ScrollView
@@ -27,31 +29,33 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center_horizontal"
-            android:padding="8dp">
+            android:paddingBottom="16dp"
+            android:layout_marginBottom="8dp">
 
             <!-- Info Card -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="6dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="8dp"
                 app:cardBackgroundColor="@android:color/white"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp">
 
                     <TextView
                         android:id="@+id/tvGuidanceInfo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Our school guidance counselors are here to help you. You can reach them anytime using the contact details below."
-                        android:textColor="@android:color/black"
+                        android:text="Our school guidance counselors are here to support you. Reach out anytime using the contact details below."
+                        android:textColor="@color/black"
                         android:textSize="16sp"
-                        android:lineSpacingExtra="4dp" />
+                        android:lineSpacingExtra="4dp"
+                        android:fontFamily="@font/lato_regular" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -59,16 +63,17 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="8dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="10dp"
                 app:cardBackgroundColor="@android:color/white"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp"
+                    android:gravity="center_vertical">
 
                     <!-- Phone -->
                     <LinearLayout
@@ -79,8 +84,8 @@
                         android:layout_marginBottom="12dp">
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:src="@drawable/ic_phone"
                             app:tint="@color/purple_500" />
 
@@ -88,9 +93,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="+63 912 345 6789"
-                            android:textColor="@android:color/black"
+                            android:textColor="@color/black"
                             android:textSize="16sp"
-                            android:layout_marginStart="12dp" />
+                            android:layout_marginStart="14dp"
+                            android:fontFamily="@font/lato_regular"/>
                     </LinearLayout>
 
                     <!-- Email -->
@@ -102,8 +108,8 @@
                         android:layout_marginBottom="12dp">
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:src="@drawable/ic_email"
                             app:tint="@color/purple_500" />
 
@@ -112,9 +118,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="guidance@school.edu.ph"
-                            android:textColor="@android:color/black"
+                            android:textColor="@color/black"
                             android:textSize="16sp"
-                            android:layout_marginStart="12dp" />
+                            android:layout_marginStart="14dp"
+                            android:fontFamily="@font/lato_regular"/>
                     </LinearLayout>
 
                     <!-- Office Address -->
@@ -125,18 +132,19 @@
                         android:gravity="center_vertical">
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:src="@drawable/ic_location"
                             app:tint="@color/purple_500" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ACC"
-                            android:textColor="@android:color/black"
+                            android:text="ACC Office"
+                            android:textColor="@color/black"
                             android:textSize="16sp"
-                            android:layout_marginStart="12dp" />
+                            android:layout_marginStart="14dp"
+                            android:fontFamily="@font/lato_regular"/>
                     </LinearLayout>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -145,15 +153,16 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="@android:color/white">
+                app:cardCornerRadius="20dp"
+                app:cardElevation="10dp"
+                app:cardBackgroundColor="@android:color/white"
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="24dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -162,12 +171,18 @@
                         android:textColor="@color/purple_500"
                         android:textSize="18sp"
                         android:textStyle="bold"
-                        android:layout_marginBottom="12dp" />
+                        android:layout_marginBottom="14dp"
+                        android:fontFamily="@font/lato_regular"/>
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Your message">
+                        android:hint="Your message"
+                        app:boxCornerRadiusTopStart="12dp"
+                        app:boxCornerRadiusTopEnd="12dp"
+                        app:boxCornerRadiusBottomStart="12dp"
+                        app:boxCornerRadiusBottomEnd="12dp"
+                        app:boxBackgroundColor="@color/gray">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etMessage"
@@ -176,18 +191,22 @@
                             android:inputType="textMultiLine"
                             android:minLines="4"
                             android:gravity="top"
-                            android:padding="8dp"/>
+                            android:padding="12dp"
+                            android:textColor="@color/black"
+                            android:textColorHint="@color/gray" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSendMail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Send"
-                        android:background="@drawable/button_background"
-                        android:textColor="@android:color/white"
+                        android:textAllCaps="false"
                         android:layout_gravity="end"
-                        android:layout_marginTop="12dp"/>
+                        android:layout_marginTop="16dp"
+                        app:cornerRadius="16dp"
+                        app:backgroundTint="@color/purple_500"
+                        android:textColor="@android:color/white"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -196,10 +215,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="⚠️ If you are in urgent crisis, please reach out immediately to a trusted adult or call emergency services."
-                android:textColor="@android:color/white"
+                android:textColor="@color/red_alert"
                 android:textSize="14sp"
-                android:fontFamily="@font/lato_light"
                 android:textAlignment="center"
+                android:fontFamily="@font/lato_light"
                 android:layout_marginTop="16dp"
                 android:padding="8dp"/>
         </LinearLayout>

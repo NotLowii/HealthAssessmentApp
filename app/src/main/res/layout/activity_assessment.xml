@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
@@ -7,7 +6,7 @@
     android:background="@drawable/background2"
     android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
 
-    <!-- Toolbar with Back Button -->
+    <!-- Toolbar -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarAssessment"
         android:layout_width="match_parent"
@@ -17,46 +16,88 @@
         app:titleTextColor="@android:color/white"
         app:navigationIcon="@drawable/ic_arrow_back" />
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="16dp">
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="20dp">
 
-        <LinearLayout
-            android:id="@+id/questionContainer"
+        <!-- Question Box -->
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp"
+            android:padding="40dp"
+            android:backgroundTint="@android:color/white">
 
-            <!-- Assessment Intro Text -->
-            <TextView
-                android:id="@+id/tvAssessmentIntro"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/assessment_intro"
-                android:textSize="17sp"
-                android:textColor="@color/white"
-                android:lineSpacingExtra="4dp"
-                android:layout_marginTop="30dp"
-                android:layout_marginBottom="20dp"
-                android:fontFamily="@font/lato_light"
-                android:textAlignment="center" />
+                android:orientation="vertical">
 
-            <!-- Questions will be added dynamically in AssessmentActivity -->
+                <TextView
+                    android:id="@+id/tvQuestion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Question will appear here"
+                    android:textSize="18sp"
+                    android:layout_marginTop="15dp"
+                    android:layout_marginBottom="10dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginRight="10dp"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:gravity="center" />
 
+                <!-- 🔹 RadioGroup for answer options -->
+                <RadioGroup
+                    android:id="@+id/rgOptions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="16dp" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Navigation Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPrevious"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Previous"
+                android:background="@drawable/button_background"
+                android:textColor="@android:color/white"
+                android:layout_marginEnd="10dp"/>
+
+            <Button
+                android:id="@+id/btnNext"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next"
+                android:background="@drawable/button_background"
+                android:textColor="@android:color/white"
+                android:layout_marginStart="10dp"/>
         </LinearLayout>
-    </ScrollView>
+    </LinearLayout>
 
-    <!-- Submit Button with Material Design -->
+    <!-- Submit Button -->
     <Button
         android:id="@+id/btnSubmitAssessment"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/button_submit_assessment"
+        android:text="Submit Assessment"
         android:background="@drawable/button_background"
         android:textColor="@android:color/white"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp" />
-
+        android:layout_margin="16dp"/>
 </LinearLayout>

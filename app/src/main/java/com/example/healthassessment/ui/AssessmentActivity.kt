@@ -1,181 +1,139 @@
 package com.example.healthassessment.ui
 
-import android.content.Context
+import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
-import android.util.TypedValue
-import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
-import androidx.core.content.res.ResourcesCompat
 import com.example.healthassessment.R
-import com.example.healthassessment.data.DatabaseHelper
-import com.example.healthassessment.databinding.ActivityAssessmentBinding
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/**
- * Presents GAD-7 and PHQ-9 questionnaires, computes scores and stores the results.
- */
 class AssessmentActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityAssessmentBinding
-    private lateinit var dbHelper: DatabaseHelper
-    private val radioGroups = mutableListOf<RadioGroup>()
 
-    private val gadQuestions = listOf(
-        "Feeling nervous, anxious, or on edge",
-        "Not being able to stop or control worrying",
-        "Worrying too much about different things",
-        "Trouble relaxing",
-        "Being so restless that it is hard to sit still",
-        "Becoming easily annoyed or irritable",
-        "Feeling afraid as if something awful might happen"
+    private lateinit var tvQuestion: TextView
+    private lateinit var rgOptions: RadioGroup
+    private lateinit var btnPrevious: Button
+    private lateinit var btnNext: Button
+    private lateinit var btnSubmit: Button
+
+    private var currentQuestionIndex = 0
+    private val answers = mutableMapOf<Int, Int>()
+
+    // ✅ PHQ-9 + GAD-7 questions combined (16 total)
+    private val questions = listOf(
+        "Little interest or pleasure in doing things.",
+        "Feeling down, depressed, or hopeless.",
+        "Trouble falling or staying asleep, or sleeping too much.",
+        "Feeling tired or having little energy.",
+        "Poor appetite or overeating.",
+        "Feeling bad about yourself — or that you are a failure or have let yourself or your family down.",
+        "Trouble concentrating on things, such as reading the newspaper or watching television.",
+        "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual.",
+        "Thoughts that you would be better off dead, or of hurting yourself in some way.",
+        "Feeling nervous, anxious, or on edge.",
+        "Not being able to stop or control worrying.",
+        "Worrying too much about different things.",
+        "Trouble relaxing.",
+        "Being so restless that it is hard to sit still.",
+        "Becoming easily annoyed or irritable.",
+        "Feeling afraid as if something awful might happen."
     )
 
-    private val phqQuestions = listOf(
-        "Little interest or pleasure in doing things",
-        "Feeling down, depressed, or hopeless",
-        "Trouble falling or staying asleep, or sleeping too much",
-        "Feeling tired or having little energy",
-        "Poor appetite or overeating",
-        "Feeling bad about yourself — or that you are a failure or have let yourself or your family down",
-        "Trouble concentrating on things, such as reading the newspaper or watching television",
-        "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual",
-        "Thoughts that you would be better off dead, or of hurting yourself in some way"
-    )
-
+    // ✅ Standard response options for PHQ-9 / GAD-7
     private val options = listOf(
-        "Not at all" to 0,
-        "Several days" to 1,
-        "More than half the days" to 2,
-        "Nearly every day" to 3
+        "Not at all",
+        "Several days",
+        "More than half the days",
+        "Nearly every day"
     )
 
+    @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityAssessmentBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        dbHelper =  DatabaseHelper(this)
+        setContentView(R.layout.activity_assessment)
 
         val toolbar = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbarAssessment)
         setSupportActionBar(toolbar)
+
+        // Enable the back arrow
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
+        // Handle the back arrow click
         toolbar.setNavigationOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
+            onBackPressed() // or finish()
         }
 
 
-        populateQuestions()
+        tvQuestion = findViewById(R.id.tvQuestion)
+        rgOptions = findViewById(R.id.rgOptions)
+        btnPrevious = findViewById(R.id.btnPrevious)
+        btnNext = findViewById(R.id.btnNext)
+        btnSubmit = findViewById(R.id.btnSubmitAssessment)
 
-        binding.btnSubmitAssessment.setOnClickListener {
-            submitAssessment()
+        showQuestion()
+
+        btnPrevious.setOnClickListener {
+            if (currentQuestionIndex > 0) {
+                saveAnswer()
+                currentQuestionIndex--
+                showQuestion()
+            }
+        }
+
+        btnNext.setOnClickListener {
+            if (currentQuestionIndex < questions.size - 1) {
+                saveAnswer()
+                currentQuestionIndex++
+                showQuestion()
+            }
+        }
+
+        btnSubmit.setOnClickListener {
+            saveAnswer()
+            val totalScore = answers.values.sum()
+
+            val phq9Score = answers.filterKeys { it < 9 }.values.sum()
+            val gad7Score = answers.filterKeys { it >= 9 }.values.sum()
+
+            val intent = Intent(this, ResultActivity::class.java).apply {
+                putExtra("TOTAL_SCORE", totalScore)
+                putExtra("PHQ9_SCORE", phq9Score)
+                putExtra("GAD7_SCORE", gad7Score)
+            }
+            startActivity(intent)
+            finish()
         }
     }
 
-    private fun populateQuestions() {
-        val container: LinearLayout = binding.questionContainer
+    private fun showQuestion() {
+        tvQuestion.text = "Q${currentQuestionIndex + 1}: ${questions[currentQuestionIndex]}"
+        rgOptions.removeAllViews()
 
-        // Add GAD-7 questions
-        for ((index, question) in gadQuestions.withIndex()) {
-            val tv = TextView(this)
-            tv.text = "GAD-7 Q${index + 1}: $question"
-            tv.setPadding(0, 8, 0, 4)
-            tv.setTextColor(resources.getColor(android.R.color.white))
-            tv.typeface = ResourcesCompat.getFont(this, R.font.roboto_condensed)
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            container.addView(tv)
-
-            val group = RadioGroup(this)
-            group.orientation = RadioGroup.VERTICAL
-            for ((label, value) in options) {
-                val rb = RadioButton(this)
-                rb.text = label
-                rb.tag = value
-                group.addView(rb)
+        options.forEachIndexed { index, option ->
+            val radioButton = RadioButton(this).apply {
+                text = option
+                textSize = 16f
+                setTextColor(resources.getColor(R.color.black, theme))
+                id = currentQuestionIndex * 10 + index   // ✅ unique ID
+                buttonTintList = resources.getColorStateList(R.color.black, theme)
             }
-            container.addView(group)
-            radioGroups.add(group)
+            rgOptions.addView(radioButton)
         }
 
-        // Add PHQ-9 questions
-        for ((index, question) in phqQuestions.withIndex()) {
-            val tv = TextView(this)
-            tv.text = "PHQ-9 Q${index + 1}: $question"
-            tv.setPadding(0, 16, 0, 4)
-            tv.setTextColor(resources.getColor(android.R.color.white))
-            tv.typeface = ResourcesCompat.getFont(this, R.font.roboto_condensed)
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            container.addView(tv)
-
-            val group = RadioGroup(this)
-            group.orientation = RadioGroup.VERTICAL
-            for ((label, value) in options) {
-                val rb = RadioButton(this)
-                rb.text = label
-                rb.tag = value
-                group.addView(rb)
-            }
-            container.addView(group)
-            radioGroups.add(group)
+        // ✅ Restore previous selection if exists
+        answers[currentQuestionIndex]?.let { savedIndex ->
+            rgOptions.check(currentQuestionIndex * 10 + savedIndex)
         }
+
+        btnPrevious.isEnabled = currentQuestionIndex > 0
+        btnNext.isEnabled = currentQuestionIndex < questions.size - 1
+        btnSubmit.visibility = if (currentQuestionIndex == questions.size - 1) Button.VISIBLE else Button.GONE
     }
 
-    private fun submitAssessment() {
-        var gadScore = 0
-        var phqScore = 0
-        // There are 7 GAD groups followed by 9 PHQ groups
-        for (i in radioGroups.indices) {
-            val group = radioGroups[i]
-            val checkedId = group.checkedRadioButtonId
-            if (checkedId == -1) {
-                Toast.makeText(this, getString(com.example.healthassessment.R.string.error_required_fields), Toast.LENGTH_SHORT).show()
-                return
-            }
-            val rb = group.findViewById<RadioButton>(checkedId)
-            val value = rb.tag as Int
-            if (i < gadQuestions.size) {
-                gadScore += value
-            } else {
-                phqScore += value
-            }
+    private fun saveAnswer() {
+        val selectedId = rgOptions.checkedRadioButtonId
+        if (selectedId != -1) {
+            val selectedIndex = selectedId % 10   // ✅ extract index (0–3)
+            answers[currentQuestionIndex] = selectedIndex
         }
-
-        val gadCategory = when {
-            gadScore <= 4 -> "No to Low risk"
-            gadScore <= 9 -> "Mild"
-            gadScore <= 14 -> "Moderate"
-            else -> "Severe"
-        }
-        val phqCategory = when {
-            phqScore <= 4 -> "None–minimal"
-            phqScore <= 9 -> "Mild"
-            phqScore <= 14 -> "Moderate"
-            phqScore <= 19 -> "Moderately severe"
-            else -> "Severe"
-        }
-
-        val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
-        val userId = prefs.getLong("user_id", -1)
-        val assessmentId = if (userId != -1L) {
-            dbHelper.addAssessment(userId, gadScore, gadCategory, phqScore, phqCategory)
-        } else 0L
-
-        // Show results dialog
-        val message = getString(com.example.healthassessment.R.string.gad7_result, gadCategory, gadScore) + "\n" +
-                getString(com.example.healthassessment.R.string.phq9_result, phqCategory, phqScore)
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Assessment Result")
-            .setMessage(message)
-            .setPositiveButton("OK") { dialog, _ ->
-                dialog.dismiss()
-                // Optionally ask user to fill survey after assessment
-                // For simplicity we finish the activity here.
-                finish()
-            }
-            .show()
     }
 }

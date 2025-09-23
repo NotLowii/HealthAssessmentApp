@@ -29,6 +29,7 @@
         android:supportsRtl="true"
         android:testOnly="true"
         android:theme="@style/Theme.HealthAssessment" >
+        <activity android:name="com.example.healthassessment.ui.ResultActivity" />
         <activity
             android:name="com.example.healthassessment.ui.GuidanceActivity"
             android:label="@string/menu_guidance" />

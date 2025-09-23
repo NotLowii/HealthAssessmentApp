@@ -24,13 +24,22 @@ public final class ActivityConsentBinding implements ViewBinding {
   public final MaterialButton btnAcceptConsent;
 
   @NonNull
+  public final MaterialButton btnDisagreeConsent;
+
+  @NonNull
   public final TextView tvConsent;
 
+  @NonNull
+  public final TextView tvConsentTitle;
+
   private ActivityConsentBinding(@NonNull ConstraintLayout rootView,
-      @NonNull MaterialButton btnAcceptConsent, @NonNull TextView tvConsent) {
+      @NonNull MaterialButton btnAcceptConsent, @NonNull MaterialButton btnDisagreeConsent,
+      @NonNull TextView tvConsent, @NonNull TextView tvConsentTitle) {
     this.rootView = rootView;
     this.btnAcceptConsent = btnAcceptConsent;
+    this.btnDisagreeConsent = btnDisagreeConsent;
     this.tvConsent = tvConsent;
+    this.tvConsentTitle = tvConsentTitle;
   }
 
   @Override
@@ -66,13 +75,26 @@ public final class ActivityConsentBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btnDisagreeConsent;
+      MaterialButton btnDisagreeConsent = ViewBindings.findChildViewById(rootView, id);
+      if (btnDisagreeConsent == null) {
+        break missingId;
+      }
+
       id = R.id.tvConsent;
       TextView tvConsent = ViewBindings.findChildViewById(rootView, id);
       if (tvConsent == null) {
         break missingId;
       }
 
-      return new ActivityConsentBinding((ConstraintLayout) rootView, btnAcceptConsent, tvConsent);
+      id = R.id.tvConsentTitle;
+      TextView tvConsentTitle = ViewBindings.findChildViewById(rootView, id);
+      if (tvConsentTitle == null) {
+        break missingId;
+      }
+
+      return new ActivityConsentBinding((ConstraintLayout) rootView, btnAcceptConsent,
+          btnDisagreeConsent, tvConsent, tvConsentTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

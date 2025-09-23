@@ -27,7 +27,8 @@
             android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal">
+            android:gravity="center_horizontal"
+            android:background="@color/white">
 
             <!-- Title -->
             <TextView
@@ -37,8 +38,9 @@
                 android:fontFamily="@font/roboto_condensed"
                 android:text="@string/title_login"
                 android:textAppearance="?attr/textAppearanceHeadline6"
-                android:textColor="@color/purple_700"
+                android:textColor="@color/black"
                 android:textAlignment="center"
+                android:textSize="30dp"
                 android:layout_marginBottom="32dp"/>
 
             <!-- Username Input Field -->
@@ -53,6 +55,8 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etUsername"
+                    android:textColor="@color/black"
+                    android:background="@color/gray"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textEmailAddress" />
@@ -68,6 +72,8 @@
                 android:layout_marginBottom="32dp">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPassword"
+                    android:textColor="@color/black"
+                    android:background="@color/gray"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPassword" />
@@ -79,6 +85,7 @@
                 android:layout_width="300dp"
                 android:layout_height="wrap_content"
                 android:text="@string/button_login"
+                android:textColor="@color/white"
                 android:layout_marginTop="8dp"
                 app:cornerRadius="50dp"
                 app:iconTint="@android:color/white"

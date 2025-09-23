@@ -4,7 +4,6 @@ package com.example.healthassessment.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -13,6 +12,7 @@ import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.example.healthassessment.R;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import java.lang.NullPointerException;
 import java.lang.Override;
@@ -23,7 +23,7 @@ public final class ActivityGuidanceBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
-  public final Button btnSendMail;
+  public final MaterialButton btnSendMail;
 
   @NonNull
   public final TextInputEditText etMessage;
@@ -37,9 +37,10 @@ public final class ActivityGuidanceBinding implements ViewBinding {
   @NonNull
   public final TextView tvGuidanceInfo;
 
-  private ActivityGuidanceBinding(@NonNull LinearLayout rootView, @NonNull Button btnSendMail,
-      @NonNull TextInputEditText etMessage, @NonNull MaterialToolbar toolbarGuidance,
-      @NonNull TextView tvGuidanceEmail, @NonNull TextView tvGuidanceInfo) {
+  private ActivityGuidanceBinding(@NonNull LinearLayout rootView,
+      @NonNull MaterialButton btnSendMail, @NonNull TextInputEditText etMessage,
+      @NonNull MaterialToolbar toolbarGuidance, @NonNull TextView tvGuidanceEmail,
+      @NonNull TextView tvGuidanceInfo) {
     this.rootView = rootView;
     this.btnSendMail = btnSendMail;
     this.etMessage = etMessage;
@@ -76,7 +77,7 @@ public final class ActivityGuidanceBinding implements ViewBinding {
     int id;
     missingId: {
       id = R.id.btnSendMail;
-      Button btnSendMail = ViewBindings.findChildViewById(rootView, id);
+      MaterialButton btnSendMail = ViewBindings.findChildViewById(rootView, id);
       if (btnSendMail == null) {
         break missingId;
       }
