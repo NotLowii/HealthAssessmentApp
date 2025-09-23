@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Main container -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="@drawable/background2"
+            android:padding="16dp">
+
+            <!-- Toolbar -->
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                android:layout_width="70dp"
+                android:layout_height="wrap_content"
+                android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+                app:titleTextColor="@color/white"
+                android:elevation="4dp" />
+
+            <!-- ScrollView -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <TextView
+                        android:id="@+id/welcomeText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Welcome to the Health Assessment App!"
+                        android:textSize="26sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/white"
+                        android:fontFamily="@font/roboto_condensed"
+                        android:layout_marginBottom="32dp"
+                        android:textAlignment="center" />
+
+                    <!-- Short Description Card -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="300dp"
+                        android:layout_height="wrap_content"
+                        app:cardElevation="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardBackgroundColor="@color/white"
+                        android:layout_marginBottom="32dp"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/shortDescription"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/lato_regular"
+                            android:lineSpacingExtra="4dp"
+                            android:text="This app helps you assess your mental health with tools like PHQ-9 and GAD-7 questionnaires."
+                            android:textAlignment="center"
+                            android:textColor="@color/black"
+                            android:textSize="16sp" />
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Daily Advice Card -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="300dp"
+                        android:layout_height="wrap_content"
+                        app:cardElevation="8dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardBackgroundColor="@color/white"
+                        android:layout_marginBottom="70dp"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/dailyAdvice"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Tip of the day: Remember, small actions like practicing deep breathing, staying hydrated, and moving your body can have a big impact on your mental well-being."
+                            android:textSize="16sp"
+                            android:textColor="@color/black"
+                            android:lineSpacingExtra="4dp"
+                            android:fontFamily="@font/lato_light"
+                            android:textAlignment="center" />
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Get Started Button -->
+                    <Button
+                        android:id="@+id/btnGetStarted"
+                        android:layout_width="300dp"
+                        android:layout_height="wrap_content"
+                        android:text="Get Started"
+                        android:background="@drawable/button_background"
+                        android:textColor="@android:color/white"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="80dp"
+                        android:layout_gravity="center" />
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+
+        <!-- Floating Chat Icon -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabChat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginRight="30dp"
+            android:layout_marginBottom="60dp"
+            android:contentDescription="Chat"
+            app:srcCompat="@drawable/ic_chat"
+        app:tint="@android:color/white"
+        app:backgroundTint="@color/purple_500" />
+
+    </RelativeLayout>
+
+    <!-- Navigation Drawer -->
+    <com.google.android.material.navigation.NavigationView
+        android:id="@+id/nav_view"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:headerLayout="@layout/nav_header_main"
+        app:menu="@menu/activity_main_drawer" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

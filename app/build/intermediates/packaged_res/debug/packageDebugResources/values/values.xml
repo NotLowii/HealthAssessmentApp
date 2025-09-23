@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="http://schemas.android.com/tools">
+    <color name="black">#000000</color>
+    <color name="blue">#2196F3</color>
+    <color name="darker_blue">#2C6B5B</color>
+    <color name="green_dark">#388E3C</color>
+    <color name="green_light">#A8E063</color>
+    <color name="purple_200">#BB86FC</color>
+    <color name="purple_500">#6200EE</color>
+    <color name="purple_700">#3700B3</color>
+    <color name="teal_200">#03DAC5</color>
+    <color name="teal_700">#018786</color>
+    <color name="white">#FFFFFF</color>
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="nav_header_height">176dp</dimen>
+    <dimen name="nav_header_padding">18dp</dimen>
+    <dimen name="nav_header_vertical_spacing">8dp</dimen>
+    <string name="app_name">Health Assessment</string>
+    <string name="assessment_intro">! Please answer the following questions to assess your mental health. Select how often you have been bothered by each problem over the last two weeks.</string>
+    <string name="assessment_saved">Your assessment results have been saved.</string>
+    <string name="button_accept_consent">Accept &amp; Continue</string>
+    <string name="button_login">Login</string>
+    <string name="button_send">Send</string>
+    <string name="button_submit_assessment">Submit Assessment</string>
+    <string name="chat_placeholder">Type your message…</string>
+    <string name="consent_text">This app collects your responses to mental health questionnaires (GAD-7 and PHQ-9) for the purpose of personal self‑assessment and guidance. Your data is stored securely on your device and will not be shared without your permission. By tapping “Accept &amp; Continue” you consent to the collection and storage of your answers.</string>
+    <string name="disagree">I don\t agree</string>
+    <string name="error_required_fields">Please answer all questions before submitting.</string>
+    <string name="gad7_result">GAD-7 Result: %1$s (Score: %2$d)</string>
+    <string name="guidance_info">Contact to Guidance Coming Soon...</string>
+    <string name="menu_assessment">Assessment</string>
+    <string name="menu_chat">Chat with AI</string>
+    <string name="menu_guidance">Guidance Office</string>
+    <string name="menu_logout">Logout</string>
+    <string name="nav_close">Close navigation drawer</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="nav_open">Open navigation drawer</string>
+    <string name="nav_welcome_message">Welcome</string>
+    <string name="phq9_result">PHQ-9 Result: %1$s (Score: %2$d)</string>
+    <string name="survey_intro">We appreciate your feedback. Please complete the following usability survey.</string>
+    <string name="title_consent">Consent &amp; Introduction</string>
+    <string name="title_login">Login</string>
+    <style name="Theme.HealthAssessment" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="android:statusBarColor" ns1:targetApi="l">@color/purple_700</item>
+    </style>
+</resources>
