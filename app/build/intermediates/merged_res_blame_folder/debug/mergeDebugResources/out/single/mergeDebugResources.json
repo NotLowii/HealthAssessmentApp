@@ -48,6 +48,10 @@
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\ic_email.xml"
     },
     {
+        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_agasagas.jpg.flat",
+        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\agasagas.jpg"
+    },
+    {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\layout_activity_guidance.xml.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_guidance.xml"
     },
@@ -72,6 +76,10 @@
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\mipmap-hdpi\\ic_launcher_foreground.webp"
     },
     {
+        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_acc2.jpg.flat",
+        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\acc2.jpg"
+    },
+    {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\mipmap-mdpi_ic_launcher_foreground.webp.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\mipmap-mdpi\\ic_launcher_foreground.webp"
     },
@@ -92,20 +100,16 @@
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\ic_location.xml"
     },
     {
-        "merged": "com.example.healthassessment.app-debug-32:/layout_activity_consent.xml.flat",
-        "source": "com.example.healthassessment.app-main-34:/layout/activity_consent.xml"
-    },
-    {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\mipmap-mdpi_ic_launcher_round.webp.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\mipmap-mdpi\\ic_launcher_round.webp"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_ic_menu_chat_with_ai.xml.flat",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\ic_menu_chat_with_ai.xml"
-    },
-    {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\layout_nav_header_main.xml.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\nav_header_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_ic_menu_chat_with_ai.xml.flat",
+        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\ic_menu_chat_with_ai.xml"
     },
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_background.png.flat",
@@ -122,6 +126,10 @@
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\mipmap-xxxhdpi_ic_launcher_round.webp.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\mipmap-xxxhdpi\\ic_launcher_round.webp"
+    },
+    {
+        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_acc.jpg.flat",
+        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\drawable\\acc.jpg"
     },
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\drawable_bg_bubble_bot.xml.flat",
@@ -190,6 +198,10 @@
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\layout_activity_consent.xml.flat",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_consent.xml"
+    },
+    {
+        "merged": "com.example.healthassessment.app-debug-32:/layout_activity_result.xml.flat",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_result.xml"
     },
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-debug-32:\\mipmap-hdpi_ic_launcher.webp.flat",

@@ -93,7 +93,7 @@ class ChatActivity : AppCompatActivity() {
                     .toRequestBody("application/json".toMediaTypeOrNull())
 
                 val request = Request.Builder()
-                    .url("http://192.168.1.7:5005/webhooks/rest/webhook")
+                    .url("http://192.168.100.21:5005/webhooks/rest/webhook")
                     .post(body)
                     .build()
 

@@ -32,12 +32,12 @@
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\item_message_bot.xml"
     },
     {
-        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_consent.xml",
-        "source": "com.example.healthassessment.app-main-34:/layout/activity_consent.xml"
-    },
-    {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_result.xml",
         "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_result.xml"
+    },
+    {
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_result.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_result.xml"
     },
     {
         "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_chat.xml",

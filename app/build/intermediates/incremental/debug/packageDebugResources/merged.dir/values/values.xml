@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="http://schemas.android.com/tools">
+    <color name="black">#000000</color>
+    <color name="blue">#2196F3</color>
+    <color name="chat_background">#F5F5F5</color>
+    <color name="chat_input_background">#E0E0E0</color>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="darker_blue">#2C6B5B</color>
+    <color name="gray">#9E9E9E</color>
+    <color name="green_dark">#388E3C</color>
+    <color name="green_light">#A8E063</color>
+    <color name="purple_200">#BB86FC</color>
+    <color name="purple_500">#CC6200EE</color>
+    <color name="purple_700">#3700B3</color>
+    <color name="red_alert">#D32F2F</color>
+    <color name="teal_200">#03DAC5</color>
+    <color name="teal_700">#018786</color>
+    <color name="white">#FFFFFF</color>
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="nav_header_height">176dp</dimen>
+    <dimen name="nav_header_padding">18dp</dimen>
+    <dimen name="nav_header_vertical_spacing">8dp</dimen>
+    <string name="app_name">Health Assessment</string>
+    <string name="assessment_intro">! Please answer the following questions to assess your mental health. Select how often you have been bothered by each problem over the last two weeks.</string>
+    <string name="assessment_saved">Your assessment results have been saved.</string>
+    <string name="button_accept_consent">Accept &amp; Continue</string>
+    <string name="button_login">Login</string>
+    <string name="button_send">Send</string>
+    <string name="button_submit_assessment">Submit Assessment</string>
+    <string name="chat_placeholder">Type your message…</string>
+    <string name="consent_text">
+        By using this application, you are being asked to provide your informed consent.
+        This app is designed to administer mental health self-assessment questionnaires
+        to help you better understand symptoms related
+        to anxiety and depression.\n\n
+
+        The information you provide will be collected and stored
+        securely on your device for the sole purpose of generating feedback and guidance
+        for your personal awareness.\n\n
+
+        Your participation is entirely voluntary. You may choose not to use the app or
+        discontinue its use at any time without penalty. No personally identifiable
+        information will be collected or transmitted without your explicit permission.
+        The data entered in this app will not be shared with any third party, except if
+        you choose to export or disclose it yourself.\n\n
+
+        Please note that this application is not a substitute for professional medical
+        advice, diagnosis, or treatment. If you are experiencing severe distress, suicidal
+        thoughts, or a mental health emergency, it is important that you immediately
+        contact a qualified mental health professional or call local emergency services.\n\n
+
+        By tapping “I Agree,” you acknowledge that you have read and
+        understood this consent statement, that you voluntarily agree to use the app, and
+        that you consent to the collection, storage, and use of your responses as described above.
+    </string>
+    <string name="disagree">I don\t agree</string>
+    <string name="error_required_fields">Please answer all questions before submitting.</string>
+    <string name="gad7_result">GAD-7 Result: %1$s (Score: %2$d)</string>
+    <string name="guidance_info">Contact to Guidance Coming Soon...</string>
+    <string name="menu_assessment">Assessment</string>
+    <string name="menu_chat">Chat with AI</string>
+    <string name="menu_guidance">Guidance Office</string>
+    <string name="menu_logout">Logout</string>
+    <string name="nav_close">Close navigation drawer</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="nav_open">Open navigation drawer</string>
+    <string name="nav_welcome_message">Welcome</string>
+    <string name="phq9_result">PHQ-9 Result: %1$s (Score: %2$d)</string>
+    <string name="survey_intro">We appreciate your feedback. Please complete the following usability survey.</string>
+    <string name="title_consent">Consent &amp; Introduction</string>
+    <string name="title_login">Login</string>
+    <style name="Theme.HealthAssessment" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="android:statusBarColor" ns1:targetApi="l">@color/purple_700</item>
+    </style>
+</resources>

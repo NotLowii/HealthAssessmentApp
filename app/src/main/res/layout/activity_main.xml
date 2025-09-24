@@ -14,7 +14,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:background="@drawable/background2"
+            android:background="@drawable/agasagas"
             android:padding="16dp">
 
             <!-- Toolbar -->
@@ -36,41 +36,47 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center">
+                    android:gravity="center"
+                    android:orientation="vertical">
 
+                    <!-- Welcome Text -->
+
+                    <!-- Short Description Card -->
                     <TextView
                         android:id="@+id/welcomeText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Welcome to the Health Assessment App!"
-                        android:textSize="26sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/white"
-                        android:fontFamily="@font/roboto_condensed"
                         android:layout_marginBottom="32dp"
-                        android:textAlignment="center" />
+                        android:fontFamily="@font/roboto_condensed"
+                        android:shadowColor="#80000000"
+                        android:shadowDx="4"
+                        android:shadowDy="4"
+                        android:shadowRadius="8"
+                        android:text="Welcome to the Health Assessment App!"
+                        android:textAlignment="center"
+                        android:textColor="@color/white"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
 
-                    <!-- Short Description Card -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="300dp"
                         android:layout_height="100dp"
-                        app:cardElevation="8dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardBackgroundColor="@color/white"
                         android:layout_marginBottom="32dp"
-                        android:padding="16dp">
+                        android:backgroundTint="#80FFFFFF"
+                        android:padding="16dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="6dp"> <!-- semi-transparent -->
 
                         <TextView
                             android:id="@+id/shortDescription"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginTop="15dp"
+                            android:layout_marginRight="10dp"
                             android:fontFamily="@font/lato_regular"
                             android:lineSpacingExtra="4dp"
                             android:text="This app helps you assess your mental health with tools like PHQ-9 and GAD-7 questionnaires."
-                            android:layout_marginTop="15dp"
-                            android:layout_marginRight="10dp"
-                            android:layout_marginLeft="10dp"
                             android:textAlignment="center"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
@@ -80,25 +86,25 @@
                     <androidx.cardview.widget.CardView
                         android:layout_width="300dp"
                         android:layout_height="150dp"
-                        app:cardElevation="8dp"
-                        app:cardCornerRadius="16dp"
-                        app:cardBackgroundColor="@color/white"
                         android:layout_marginBottom="70dp"
-                        android:padding="40dp">
+                        android:backgroundTint="#80FFFFFF"
+                        android:padding="24dp"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="6dp"> <!-- semi-transparent -->
 
                         <TextView
                             android:id="@+id/dailyAdvice"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Tip of the day: Remember, small actions like practicing deep breathing, staying hydrated, and moving your body can have a big impact on your mental well-being."
-                            android:textSize="16sp"
-                            android:layout_marginTop="20dp"
-                            android:layout_marginRight="10dp"
                             android:layout_marginLeft="10dp"
-                            android:textColor="@color/black"
-                            android:lineSpacingExtra="4dp"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginRight="10dp"
                             android:fontFamily="@font/lato_light"
-                            android:textAlignment="center" />
+                            android:lineSpacingExtra="4dp"
+                            android:text="Tip of the day: Remember, small actions like practicing deep breathing, staying hydrated, and moving your body can have a big impact on your mental well-being."
+                            android:textAlignment="center"
+                            android:textColor="@color/black"
+                            android:textSize="16sp" />
                     </androidx.cardview.widget.CardView>
 
                     <!-- Get Started Button -->
@@ -106,10 +112,10 @@
                         android:id="@+id/btnGetStarted"
                         android:layout_width="300dp"
                         android:layout_height="wrap_content"
-                        android:text="Get Started"
+                        android:layout_gravity="center"
                         android:background="@drawable/button_background"
-                        android:textColor="@android:color/white"
-                        android:layout_gravity="center" />
+                        android:text="Get Started"
+                        android:textColor="@android:color/white" />
                 </LinearLayout>
             </ScrollView>
         </LinearLayout>
@@ -119,14 +125,14 @@
             android:id="@+id/fabChat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
             android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
             android:layout_marginRight="30dp"
             android:layout_marginBottom="60dp"
             android:contentDescription="Chat"
+            app:backgroundTint="@color/purple_500"
             app:srcCompat="@drawable/ic_chat"
-        app:tint="@android:color/white"
-        app:backgroundTint="@color/purple_500" />
+            app:tint="@android:color/white" />
 
     </RelativeLayout>
 

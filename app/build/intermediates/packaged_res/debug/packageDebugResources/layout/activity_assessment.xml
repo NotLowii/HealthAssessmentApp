@@ -3,7 +3,7 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background2"
+    android:background="@drawable/agasagas"
     android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
 
     <!-- Toolbar -->
@@ -31,34 +31,34 @@
             app:cardCornerRadius="12dp"
             app:cardElevation="6dp"
             android:padding="40dp"
-            android:backgroundTint="@android:color/white">
+            android:backgroundTint="#80FFFFFF">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_width="363dp"
+                android:layout_height="match_parent"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvQuestion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Question will appear here"
-                    android:textSize="18sp"
-                    android:layout_marginTop="15dp"
-                    android:layout_marginBottom="10dp"
                     android:layout_marginLeft="10dp"
+                    android:layout_marginTop="15dp"
                     android:layout_marginRight="10dp"
-                    android:textStyle="bold"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:text="Question will appear here"
                     android:textColor="@color/black"
-                    android:gravity="center" />
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <!-- 🔹 RadioGroup for answer options -->
                 <RadioGroup
                     android:id="@+id/rgOptions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_marginTop="16dp" />
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical" />
 
             </LinearLayout>
         </androidx.cardview.widget.CardView>

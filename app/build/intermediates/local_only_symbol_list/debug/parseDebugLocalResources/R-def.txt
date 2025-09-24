@@ -22,6 +22,9 @@ dimen fab_margin
 dimen nav_header_height
 dimen nav_header_padding
 dimen nav_header_vertical_spacing
+drawable acc
+drawable acc2
+drawable agasagas
 drawable background
 drawable background2
 drawable background_gradient

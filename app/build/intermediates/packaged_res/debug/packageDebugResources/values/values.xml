@@ -10,7 +10,7 @@
     <color name="green_dark">#388E3C</color>
     <color name="green_light">#A8E063</color>
     <color name="purple_200">#BB86FC</color>
-    <color name="purple_500">#6200EE</color>
+    <color name="purple_500">#CC6200EE</color>
     <color name="purple_700">#3700B3</color>
     <color name="red_alert">#D32F2F</color>
     <color name="teal_200">#03DAC5</color>
@@ -30,7 +30,31 @@
     <string name="button_send">Send</string>
     <string name="button_submit_assessment">Submit Assessment</string>
     <string name="chat_placeholder">Type your message…</string>
-    <string name="consent_text">This app collects your responses to mental health questionnaires (GAD-7 and PHQ-9) for the purpose of personal self‑assessment and guidance. Your data is stored securely on your device and will not be shared without your permission. By tapping “Accept &amp; Continue” you consent to the collection and storage of your answers.</string>
+    <string name="consent_text">
+        By using this application, you are being asked to provide your informed consent.
+        This app is designed to administer mental health self-assessment questionnaires
+        to help you better understand symptoms related
+        to anxiety and depression.\n\n
+
+        The information you provide will be collected and stored
+        securely on your device for the sole purpose of generating feedback and guidance
+        for your personal awareness.\n\n
+
+        Your participation is entirely voluntary. You may choose not to use the app or
+        discontinue its use at any time without penalty. No personally identifiable
+        information will be collected or transmitted without your explicit permission.
+        The data entered in this app will not be shared with any third party, except if
+        you choose to export or disclose it yourself.\n\n
+
+        Please note that this application is not a substitute for professional medical
+        advice, diagnosis, or treatment. If you are experiencing severe distress, suicidal
+        thoughts, or a mental health emergency, it is important that you immediately
+        contact a qualified mental health professional or call local emergency services.\n\n
+
+        By tapping “I Agree,” you acknowledge that you have read and
+        understood this consent statement, that you voluntarily agree to use the app, and
+        that you consent to the collection, storage, and use of your responses as described above.
+    </string>
     <string name="disagree">I don\t agree</string>
     <string name="error_required_fields">Please answer all questions before submitting.</string>
     <string name="gad7_result">GAD-7 Result: %1$s (Score: %2$d)</string>

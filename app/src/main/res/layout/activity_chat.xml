@@ -4,7 +4,7 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background2">
+    android:background="@drawable/agasagas">
 
     <!-- Toolbar with Back Button -->
     <com.google.android.material.appbar.MaterialToolbar
@@ -56,7 +56,8 @@
             app:boxCornerRadiusTopEnd="16dp"
             app:boxCornerRadiusBottomStart="16dp"
             app:boxCornerRadiusBottomEnd="16dp"
-            app:boxBackgroundColor="@android:color/white">
+            app:boxBackgroundColor="#CCFFFFFF"
+            app:boxStrokeColor="@android:color/transparent">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etChatMessage"
@@ -77,7 +78,7 @@
             android:src="@drawable/ic_send"
             android:tint="@android:color/white"
             android:contentDescription="@string/button_send"
-            app:backgroundTint="@color/colorPrimary" />
+            app:backgroundTint="@color/purple_500" />
 
     </LinearLayout>
 
