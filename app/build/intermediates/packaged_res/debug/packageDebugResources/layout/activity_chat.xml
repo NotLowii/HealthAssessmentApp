@@ -4,7 +4,7 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/agasagas">
+    android:background="@drawable/gradient2">
 
     <!-- Toolbar with Back Button -->
     <com.google.android.material.appbar.MaterialToolbar

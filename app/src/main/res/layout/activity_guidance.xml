@@ -52,6 +52,7 @@
                         android:id="@+id/tvGuidanceInfo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:textStyle="bold"
                         android:text="Our school guidance counselors are here to support you. Reach out anytime using the contact details below."
                         android:textColor="@color/black"
                         android:textSize="16sp"
@@ -96,6 +97,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="14dp"
                             android:fontFamily="@font/lato_regular"
+                            android:textStyle="bold"
                             android:text="+63 912 345 6789"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
@@ -123,6 +125,7 @@
                             android:fontFamily="@font/lato_regular"
                             android:text="guidance@school.edu.ph"
                             android:textColor="@color/black"
+                            android:textStyle="bold"
                             android:textSize="16sp" />
                     </LinearLayout>
 
@@ -145,6 +148,7 @@
                             android:layout_marginStart="14dp"
                             android:fontFamily="@font/lato_regular"
                             android:text="ACC Office"
+                            android:textStyle="bold"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
                     </LinearLayout>

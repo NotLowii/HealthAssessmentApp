@@ -1,46 +1,42 @@
 [
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\nav_header_main.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\nav_header_main.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_login.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_login.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_consent.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_consent.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/item_message_user.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/item_message_user.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_assessment.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_assessment.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/item_message_bot.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/item_message_bot.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_login.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_login.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_main.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_main.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\item_message_user.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\item_message_user.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_assessment.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_assessment.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_main.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_main.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/nav_header_main.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/nav_header_main.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_guidance.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_guidance.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_chat.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_chat.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\item_message_bot.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\item_message_bot.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_guidance.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_guidance.xml"
     },
     {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_result.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_result.xml"
+        "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_consent.xml",
+        "source": "com.example.healthassessment.app-main-34:/layout/activity_consent.xml"
     },
     {
         "merged": "com.example.healthassessment.app-mergeDebugResources-31:/layout/activity_result.xml",
         "source": "com.example.healthassessment.app-main-34:/layout/activity_result.xml"
-    },
-    {
-        "merged": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-mergeDebugResources-31:\\layout\\activity_chat.xml",
-        "source": "C:\\Users\\cabar\\.gradle\\daemon\\9.0-milestone-1\\com.example.healthassessment.app-main-34:\\layout\\activity_chat.xml"
     }
 ]

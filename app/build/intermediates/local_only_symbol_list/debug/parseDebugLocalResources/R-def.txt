@@ -25,13 +25,16 @@ dimen nav_header_vertical_spacing
 drawable acc
 drawable acc2
 drawable agasagas
+drawable agasagas2
 drawable background
 drawable background2
 drawable background_gradient
+drawable bg3
 drawable bg_bubble_bot
 drawable bg_bubble_user
 drawable button_background
 drawable circle_background
+drawable gradient2
 drawable ic_arrow_back
 drawable ic_chat
 drawable ic_email

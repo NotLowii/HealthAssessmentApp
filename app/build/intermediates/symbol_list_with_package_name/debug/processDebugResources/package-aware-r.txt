@@ -2991,11 +2991,13 @@ drawable abc_vector_test
 drawable acc
 drawable acc2
 drawable agasagas
+drawable agasagas2
 drawable avd_hide_password
 drawable avd_show_password
 drawable background
 drawable background2
 drawable background_gradient
+drawable bg3
 drawable bg_bubble_bot
 drawable bg_bubble_user
 drawable btn_checkbox_checked_mtrl
@@ -3013,6 +3015,7 @@ drawable design_ic_visibility
 drawable design_ic_visibility_off
 drawable design_password_eye
 drawable design_snackbar_background
+drawable gradient2
 drawable ic_arrow_back
 drawable ic_arrow_back_black_24
 drawable ic_call_answer
