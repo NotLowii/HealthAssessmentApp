@@ -3,6 +3,7 @@
     package="com.example.healthassessment">
 
     <!-- Allow internet access -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -11,8 +12,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.HealthAssessment"
-        android:networkSecurityConfig="@xml/network_security_config">
+        android:theme="@style/Theme.HealthAssessment">
 
         <activity android:name=".ui.ResultActivity" />
 
@@ -42,6 +42,9 @@
             android:name=".ui.MainActivity"
             android:label="@string/app_name"
             android:parentActivityName=".ui.LoginActivity" />
+
+        <activity android:name=".ui.RegisterActivity"/>
+
     </application>
 
 </manifest>

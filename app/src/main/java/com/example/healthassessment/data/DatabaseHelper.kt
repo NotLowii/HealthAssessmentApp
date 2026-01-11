@@ -5,7 +5,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+class DatabaseHelper(context: Context) :
+    SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
         val createUsers = """
@@ -74,6 +75,10 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         onCreate(db)
     }
 
+    // -------------------------
+    // USER METHODS
+    // -------------------------
+
     fun addUser(username: String, password: String): Long {
         val db = writableDatabase
         val values = ContentValues().apply {
@@ -82,6 +87,33 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         }
         return db.insert("users", null, values)
     }
+
+    /**
+     * ✅ NEW: Get username by userId
+     */
+    fun getUsername(userId: Long): String? {
+        val db = readableDatabase
+        var username: String? = null
+
+        val cursor = db.rawQuery(
+            "SELECT username FROM users WHERE id = ?",
+            arrayOf(userId.toString())
+        )
+
+        if (cursor.moveToFirst()) {
+            username = cursor.getString(
+                cursor.getColumnIndexOrThrow("username")
+            )
+        }
+
+        cursor.close()
+        db.close()
+        return username
+    }
+
+    // -------------------------
+    // MESSAGE METHODS
+    // -------------------------
 
     fun addMessage(userId: Long, message: String, isUser: Boolean) {
         val db = writableDatabase
@@ -98,6 +130,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
     fun getMessages(userId: Long): List<MessageEntity> {
         val messages = mutableListOf<MessageEntity>()
         val db = readableDatabase
+
         val cursor = db.rawQuery(
             "SELECT message, is_user, timestamp FROM messages WHERE user_id = ? ORDER BY id ASC",
             arrayOf(userId.toString())
@@ -117,6 +150,16 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
         return messages
     }
 
+    fun clearMessages(userId: Long) {
+        val db = writableDatabase
+        db.delete("messages", "user_id = ?", arrayOf(userId.toString()))
+        db.close()
+    }
+
+    // -------------------------
+    // CONSENT
+    // -------------------------
+
     fun addConsent(userId: Long) {
         val db = writableDatabase
         val values = ContentValues().apply {
@@ -124,13 +167,12 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null
             put("consent_time", System.currentTimeMillis().toString())
         }
         db.insert("consent", null, values)
-    }
-
-    fun clearMessages(userId: Long) {
-        val db = writableDatabase
-        db.delete("messages", "user_id = ?", arrayOf(userId.toString()))
         db.close()
     }
+
+    // -------------------------
+    // DATA CLASS
+    // -------------------------
 
     data class MessageEntity(
         val message: String,

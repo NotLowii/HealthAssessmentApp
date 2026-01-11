@@ -8,7 +8,14 @@
     tools:context=".ui.LoginActivity"
     android:background="@drawable/agasagas">
 
-    <!-- Login Card with Glassmorphism effect -->
+    <!-- Slightly dark overlay (this makes the background photo darker) -->
+    <View
+        android:id="@+id/darkOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000" />
+
+    <!-- Login Card -->
     <androidx.cardview.widget.CardView
         android:id="@+id/loginCard"
         android:layout_width="match_parent"
@@ -34,7 +41,6 @@
             android:gravity="center_horizontal"
             android:padding="8dp">
 
-            <!-- Title -->
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
@@ -48,7 +54,19 @@
                 android:layout_marginBottom="28dp"
                 android:textAlignment="center"/>
 
-            <!-- Username Input Field -->
+            <TextView
+                android:id="@+id/tvRegisterLink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No account yet? Register here"
+                android:textSize="14sp"
+                android:textColor="@color/black"
+                android:paddingTop="8dp"
+                android:clickable="true"
+                app:layout_constraintTop_toBottomOf="@id/btnLogin"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/usernameInputLayout"
                 android:layout_width="match_parent"
@@ -71,7 +89,6 @@
                     android:inputType="textEmailAddress"/>
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Password Input Field -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/passwordInputLayout"
                 android:layout_width="match_parent"
@@ -95,7 +112,6 @@
                     android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Login Button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogin"
                 android:layout_width="match_parent"

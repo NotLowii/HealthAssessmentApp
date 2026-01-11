@@ -20,6 +20,7 @@ class ResultActivity : AppCompatActivity() {
 
         val phq9Score = intent.getIntExtra("PHQ9_SCORE", 0)
         val gad7Score = intent.getIntExtra("GAD7_SCORE", 0)
+        val severity = intent.getStringExtra("SEVERITY") ?: ""
 
         val phq9Interpretation = when {
             phq9Score < 5 -> "Minimal depression"
@@ -39,7 +40,8 @@ class ResultActivity : AppCompatActivity() {
         tvResultTitle.text = "Your Assessment Results"
         tvResultDetails.text =
             "PHQ-9 Score: $phq9Score → $phq9Interpretation\n\n" +
-                    "GAD-7 Score: $gad7Score → $gad7Interpretation"
+                    "GAD-7 Score: $gad7Score → $gad7Interpretation\n\n" +
+                    (if (severity.isNotEmpty()) "Overall Severity: $severity" else "")
 
         btnFinish.setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))

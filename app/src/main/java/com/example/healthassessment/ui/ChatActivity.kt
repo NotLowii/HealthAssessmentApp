@@ -1,6 +1,5 @@
 package com.example.healthassessment.ui
 
-import android.content.Context
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.Menu
@@ -11,13 +10,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.healthassessment.R
-import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.databinding.ActivityChatBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -25,37 +23,42 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.util.concurrent.TimeUnit
 
-class ChatActivity : AppCompatActivity() {
+class ChatActivity : AppCompatActivity(), ChatAdapter.OptionClickListener {
 
     private lateinit var binding: ActivityChatBinding
-    private val messages = mutableListOf<ChatMessage>()
+    private val messages = mutableListOf<ChatUiMessage>()
     private lateinit var adapter: ChatAdapter
-    private lateinit var dbHelper: DatabaseHelper
-    private val client = OkHttpClient()
+
+    private var selectedTopic: String? = null
+
+    // ✅ Rasa REST webhook (Codespaces public URL)
+    private val RASA_URL =
+        "https://potential-parakeet-wpq6jwvw69p3xvg-5005.app.github.dev/webhooks/rest/webhook"
+
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val toolbar = binding.toolbarChat
-        setSupportActionBar(toolbar)
-        toolbar.setNavigationOnClickListener {
+        setSupportActionBar(binding.toolbarChat)
+        binding.toolbarChat.setNavigationOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
 
-        dbHelper = DatabaseHelper(this)
-
-        // Load chat history from DB
-        loadMessages()
-
-        adapter = ChatAdapter(messages, binding.recyclerViewChat)
+        adapter = ChatAdapter(messages, binding.recyclerViewChat, this)
         binding.recyclerViewChat.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewChat.adapter = adapter
 
-        // Scroll to bottom on initial load
-        binding.recyclerViewChat.scrollToPosition(messages.size - 1)
+        // ✅ Show topic menu first
+        showWelcomeAndTopics()
 
         binding.btnSend.setOnClickListener {
             val text = binding.etChatMessage.text?.toString()?.trim()
@@ -66,74 +69,120 @@ class ChatActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadMessages() {
-        val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
-        val userId = prefs.getLong("user_id", -1L)
-        val savedMessages = dbHelper.getMessages(userId)
-        messages.clear()
-        messages.addAll(savedMessages.map { ChatMessage(it.message, it.isUser) })
+    private fun showWelcomeAndTopics() {
+        adapter.addMessage(ChatUiMessage.Text("Hi! I am an AI assistant created for an academic purpose and cannot provide medical advice or diagnosis.", false))
+        adapter.addMessage(ChatUiMessage.Text("Please choose a topic below:", false))
+        adapter.addMessage(
+            ChatUiMessage.Options(
+                listOf(
+                    ChatOption("Anxiety", "/select_topic{\"topic\":\"anxiety\"}"),
+                    ChatOption("Depression", "/select_topic{\"topic\":\"depression\"}"),
+                    ChatOption("Stress", "/select_topic{\"topic\":\"stress\"}"),
+                    ChatOption("Panic Attack", "/select_topic{\"topic\":\"panic_attack\"}"),
+                    ChatOption("Burnout", "/select_topic{\"topic\":\"burnout\"}"),
+                    ChatOption("Assessment (PHQ-9 / GAD-7)", "/select_topic{\"topic\":\"assessment\"}"),
+                    ChatOption("Guidance Contact", "/select_topic{\"topic\":\"guidance\"}")
+                )
+            )
+        )
+    }
+
+    override fun onOptionClicked(option: ChatOption) {
+        // show as user click
+        adapter.addMessage(ChatUiMessage.Text(option.label, true))
+
+        // store local topic (optional)
+        selectedTopic = when {
+            option.payload.contains("\"topic\":\"anxiety\"") -> "anxiety"
+            option.payload.contains("\"topic\":\"depression\"") -> "depression"
+            option.payload.contains("\"topic\":\"stress\"") -> "stress"
+            option.payload.contains("\"topic\":\"panic_attack\"") -> "panic_attack"
+            option.payload.contains("\"topic\":\"burnout\"") -> "burnout"
+            option.payload.contains("\"topic\":\"assessment\"") -> "assessment"
+            option.payload.contains("\"topic\":\"guidance\"") -> "guidance"
+            else -> null
+        }
+
+        // send payload to Rasa
+        sendMessage(option.payload)
     }
 
     private fun sendMessage(userMessage: String) {
         binding.progressBar.visibility = View.VISIBLE
-        val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
-        val userId = prefs.getLong("user_id", -1L)
 
-        dbHelper.addMessage(userId, userMessage, true)
-        adapter.addMessage(ChatMessage(userMessage, true)) // Auto-scroll handled in adapter
+        // If user typed "change topic", show menu again locally
+        if (userMessage.equals("change topic", true) || userMessage.equals("switch topic", true)) {
+            adapter.addMessage(ChatUiMessage.Text("Okay, choose a new topic:", false))
+            showWelcomeAndTopics()
+            binding.progressBar.visibility = View.GONE
+            return
+        }
+
+        // show user text ONLY if it was typed (not payload click)
+        if (!userMessage.startsWith("/")) {
+            adapter.addMessage(ChatUiMessage.Text(userMessage, true))
+        }
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val requestBodyJson = JSONObject().apply {
-                    put("sender", "user1")
+                val json = JSONObject().apply {
+                    put("sender", "android_user")
                     put("message", userMessage)
                 }
 
-                val body = requestBodyJson.toString()
-                    .toRequestBody("application/json".toMediaTypeOrNull())
+                val body = json.toString().toRequestBody("application/json".toMediaType())
 
                 val request = Request.Builder()
-                    .url("http://192.168.100.21:5005/webhooks/rest/webhook")
+                    .url(RASA_URL)
                     .post(body)
+                    .addHeader("Accept", "application/json")
                     .build()
 
                 val response = client.newCall(request).execute()
-                val responseString = response.body?.string() ?: ""
+                val responseString = response.body?.string().orEmpty()
 
-                if (responseString.isEmpty()) {
-                    showBotMessage(userId, "Rasa is not responding.")
-                } else {
-                    val responses = JSONArray(responseString)
-                    if (responses.length() == 0) {
-                        showBotMessage(userId, "Rasa is not responding.")
-                    } else {
-                        for (i in 0 until responses.length()) {
-                            val resObj = responses.getJSONObject(i)
-                            val text = resObj.optString("text")
-                            if (text.isNotEmpty()) {
-                                showBotMessage(userId, text)
-                            }
-                        }
-                    }
+                if (!response.isSuccessful) {
+                    showBotMessage("Rasa error: HTTP ${response.code}")
+                    return@launch
                 }
+
+                if (responseString.startsWith("<", true)) {
+                    showBotMessage("Rasa returned a web page. Make sure port 5005 is PUBLIC.")
+                    return@launch
+                }
+
+                if (responseString.isBlank()) {
+                    showBotMessage("Rasa is not responding.")
+                    return@launch
+                }
+
+                val responses = JSONArray(responseString)
+                if (responses.length() == 0) {
+                    showBotMessage("Rasa is not responding.")
+                    return@launch
+                }
+
+                for (i in 0 until responses.length()) {
+                    val obj = responses.getJSONObject(i)
+                    val text = obj.optString("text")
+                    if (text.isNotEmpty()) showBotMessage(text)
+                }
+
             } catch (e: SocketTimeoutException) {
-                showBotMessage(userId, "Rasa is not responding (timeout).")
+                showBotMessage("Rasa timeout. Please try again.")
             } catch (e: UnknownHostException) {
-                showBotMessage(userId, "Unable to connect to Rasa server.")
+                showBotMessage("Cannot reach Rasa server.")
             } catch (e: Exception) {
-                showBotMessage(userId, "Error: ${e.message}")
+                showBotMessage("Error: ${e.message}")
             } finally {
-                withContext(Dispatchers.Main) {
-                    binding.progressBar.visibility = View.GONE
-                }
+                withContext(Dispatchers.Main) { binding.progressBar.visibility = View.GONE }
             }
         }
     }
 
-    private suspend fun showBotMessage(userId: Long, message: String) {
+    private suspend fun showBotMessage(message: String) {
         withContext(Dispatchers.Main) {
-            dbHelper.addMessage(userId, message, false)
-            adapter.addMessage(ChatMessage(message, false)) // Auto-scroll handled in adapter
+            adapter.addMessage(ChatUiMessage.Text(message, false))
         }
     }
 
@@ -154,24 +203,18 @@ class ChatActivity : AppCompatActivity() {
 
     private fun showClearChatConfirmation() {
         AlertDialog.Builder(this)
-            .setTitle("Clear Chat History")
-            .setMessage("Are you sure you want to clear the chat history?")
-            .setPositiveButton("Yes") { _, _ ->
-                clearChatHistory()
-            }
+            .setTitle("Clear Chat")
+            .setMessage("Clear current chat messages?")
+            .setPositiveButton("Yes") { _, _ -> clearChat() }
             .setNegativeButton("No", null)
             .show()
     }
 
-    private fun clearChatHistory() {
-        val prefs = getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
-        val userId = prefs.getLong("user_id", -1L)
-
-        dbHelper.clearMessages(userId)
+    private fun clearChat() {
         messages.clear()
         adapter.notifyDataSetChanged()
-        Toast.makeText(this, "Chat history cleared", Toast.LENGTH_SHORT).show()
+        selectedTopic = null
+        Toast.makeText(this, "Chat cleared", Toast.LENGTH_SHORT).show()
+        showWelcomeAndTopics()
     }
-
-    data class ChatMessage(val message: String, val isUser: Boolean)
 }

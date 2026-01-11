@@ -8,6 +8,13 @@
     android:background="@drawable/agasagas"
     tools:context=".ui.ConsentActivity">
 
+    <View
+        android:id="@+id/darkOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000" />
+
+
     <!-- Central Glassmorphic Card -->
     <androidx.cardview.widget.CardView
         android:layout_width="0dp"
