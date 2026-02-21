@@ -22,6 +22,18 @@ class ResultActivity : AppCompatActivity() {
         val gad7Score = intent.getIntExtra("GAD7_SCORE", 0)
         val severity = intent.getStringExtra("SEVERITY") ?: ""
 
+
+        btnFinish.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            startActivity(intent)
+            finish()
+        }
+
+        btnChatAI.setOnClickListener {
+            startActivity(Intent(this, ChatActivity::class.java))
+        }
+
         val phq9Interpretation = when {
             phq9Score < 5 -> "Minimal depression"
             phq9Score < 10 -> "Mild depression"

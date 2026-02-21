@@ -1,21 +1,17 @@
 package com.example.healthassessment.ui
 
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
-import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.healthassessment.data.DatabaseHelper
+import com.example.healthassessment.data.User
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.network.dto.LoginRequest
 import com.example.healthassessment.data.session.SessionManager
 import com.example.healthassessment.databinding.ActivityLoginBinding
 import kotlinx.coroutines.*
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import org.json.JSONObject // ✅ Added for JSON parsing
 
 class LoginActivity : AppCompatActivity() {
 
@@ -30,54 +26,98 @@ class LoginActivity : AppCompatActivity() {
 
         session = SessionManager(this)
 
+        binding.tvForgotPassword.setOnClickListener {
+            val intent = Intent(this, ForgotPasswordActivity::class.java)
+            startActivity(intent)
+        }
+
         binding.btnLogin.setOnClickListener {
-            val login = binding.etUsername.text.toString().trim()
+            val loginInput = binding.etUsername.text.toString().trim()
             val password = binding.etPassword.text.toString()
 
-            if (login.isEmpty() || password.isEmpty()) {
-                Toast.makeText(this, "Enter phone/email and password", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // ✅ True internet check
-            if (!hasInternet(this)) {
-                Toast.makeText(this, "Error: You are offline", Toast.LENGTH_SHORT).show()
+            if (loginInput.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Please enter Student ID/Email and Password", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             scope.launch {
                 try {
+                    binding.btnLogin.isEnabled = false
+                    binding.btnLogin.text = "Signing In..."
+
                     val res = withContext(Dispatchers.IO) {
-                        RetrofitClient.api.login(LoginRequest(login = login, password = password))
+                        RetrofitClient.api.login(LoginRequest(login = loginInput, password = password))
                     }
+
+                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.text = "Sign In"
 
                     if (res.isSuccessful && res.body() != null) {
                         val body = res.body()!!
-                        session.saveAuth(body.token, body.user.id)
 
-                        Toast.makeText(this@LoginActivity, "Login successful", Toast.LENGTH_SHORT).show()
-                        startActivity(Intent(this@LoginActivity, ConsentActivity::class.java))
+
+                        val db = DatabaseHelper(this@LoginActivity)
+                        val userObj = User(
+                            id = body.user.id,
+                            schoolId = body.user.school_id ?: "N/A",
+                            username = body.user.name,
+                            password = password
+                        )
+                        db.addUser(userObj)
+
+
+                        session.saveAuthToken(body.token)
+                        session.saveUserId(body.user.id)
+                        session.saveUserDetails(body.user.name, body.user.email) // ✅ Fixes "Guest" issue
+
+                        Toast.makeText(this@LoginActivity, "Welcome back, ${body.user.name}!", Toast.LENGTH_SHORT).show()
+
+                        startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                         finish()
                     } else {
-                        // ✅ Show server message if any (very important)
-                        val msg = res.errorBody()?.string()
-                        val pretty = if (!msg.isNullOrBlank()) msg else "Invalid login"
-                        Toast.makeText(this@LoginActivity, pretty, Toast.LENGTH_LONG).show()
+                        // ERROR HANDLING
+                        val errorBody = res.errorBody()?.string()
+
+                        if (res.code() == 403) {
+                            // Account Not Verified -> Redirect to OTP Screen
+                            try {
+                                val json = JSONObject(errorBody ?: "{}")
+                                val msg = json.optString("message", "Verification Required")
+                                val emailFromServer = json.optString("email", "") // Backend sends this now!
+
+                                Toast.makeText(this@LoginActivity, msg, Toast.LENGTH_LONG).show()
+
+                                val intent = Intent(this@LoginActivity, VerifyOtpActivity::class.java)
+
+                                if (emailFromServer.isNotEmpty()) {
+                                    intent.putExtra("EMAIL", emailFromServer)
+                                } else {
+                                    intent.putExtra("EMAIL", loginInput)
+                                }
+                                intent.putExtra("RESET_MODE", false)
+                                startActivity(intent)
+
+                            } catch (e: Exception) {
+                                Toast.makeText(this@LoginActivity, "Account not verified. Please verify email.", Toast.LENGTH_LONG).show()
+                            }
+                        } else {
+                            // Standard Login Failed
+                            var msg = "Invalid Login Credentials"
+                            try {
+                                if (errorBody != null) {
+                                    val json = JSONObject(errorBody)
+                                    msg = json.optString("message", msg)
+                                }
+                            } catch (e: Exception) {
+                                msg = "Server Error: ${res.code()}"
+                            }
+                            Toast.makeText(this@LoginActivity, msg, Toast.LENGTH_LONG).show()
+                        }
                     }
-
-                } catch (e: UnknownHostException) {
-                    // Domain not reachable / DNS / wrong base URL
-                    Toast.makeText(this@LoginActivity, "Cannot reach server. Check your domain/base URL.", Toast.LENGTH_LONG).show()
-
-                } catch (e: SocketTimeoutException) {
-                    Toast.makeText(this@LoginActivity, "Server timeout. Try again.", Toast.LENGTH_SHORT).show()
-
-                } catch (e: IOException) {
-                    // Network exists but call failed: SSL/HTTP blocked/server down
-                    Toast.makeText(this@LoginActivity, "Network error: cannot connect to server.", Toast.LENGTH_LONG).show()
-
                 } catch (e: Exception) {
-                    Toast.makeText(this@LoginActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.text = "Sign In"
+                    Toast.makeText(this@LoginActivity, "Connection Error: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -90,24 +130,5 @@ class LoginActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
-    }
-
-    private fun hasInternet(context: Context): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val network = cm.activeNetwork ?: return false
-            val caps = cm.getNetworkCapabilities(network) ?: return false
-
-            val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            val isValidated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-
-            return hasInternet && isValidated
-        } else {
-            @Suppress("DEPRECATION")
-            val netInfo = cm.activeNetworkInfo
-            @Suppress("DEPRECATION")
-            return netInfo != null && netInfo.isConnected
-        }
     }
 }

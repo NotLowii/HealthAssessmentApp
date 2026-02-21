@@ -4,7 +4,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "https://potential-parakeet-wpq6jwvw69p3xvg-5005.app.github.dev/" // Replace with your Rasa server's IP address or domain name
+    private const val BASE_URL = "https://rasaprochatbot-production.up.railway.app/" // Replace with your Rasa server's IP address or domain name
 
     val instance: RasaApi by lazy {
         Retrofit.Builder()

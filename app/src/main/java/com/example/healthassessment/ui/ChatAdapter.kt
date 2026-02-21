@@ -1,5 +1,7 @@
 package com.example.healthassessment.ui
 
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,7 +45,7 @@ class ChatAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = items[position]) {
-            is ChatUiMessage.Text -> (holder as TextVH).bind(item.message)
+            is ChatUiMessage.Text -> (holder as TextVH).bind(item.text)
             is ChatUiMessage.Options -> (holder as OptionsVH).bind(item.options, listener)
         }
     }
@@ -53,12 +55,25 @@ class ChatAdapter(
     fun addMessage(message: ChatUiMessage) {
         items.add(message)
         notifyItemInserted(items.size - 1)
-        recyclerView.post { recyclerView.smoothScrollToPosition(items.size - 1) }
+        recyclerView.post {
+            if (items.size > 0) {
+                recyclerView.smoothScrollToPosition(items.size - 1)
+            }
+        }
     }
 
     class TextVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tv: TextView = itemView.findViewById(R.id.tvMessage)
-        fun bind(text: String) { tv.text = text }
+
+        fun bind(text: String) {
+            tv.text = text
+
+            // ✅ GINAGAWANG CLICKABLE ANG MGA LINKS (WEB_URLS)
+            Linkify.addLinks(tv, Linkify.WEB_URLS)
+
+            // ✅ BINIBIGAY ANG CONTROL SA ANDROID PARA MA-OPEN ANG BROWSER PAG-CLICK
+            tv.movementMethod = LinkMovementMethod.getInstance()
+        }
     }
 
     class OptionsVH(itemView: View) : RecyclerView.ViewHolder(itemView) {

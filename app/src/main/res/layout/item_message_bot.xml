@@ -2,23 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp"
-    android:paddingStart="6dp"
-    android:paddingEnd="40dp"
-    android:gravity="start">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="4dp"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="bottom"
+        android:src="@drawable/ic_menu_chat_with_ai"
+        android:background="@drawable/circle_background"
+        android:backgroundTint="@color/purple_700"
+        android:padding="6dp"
+        android:layout_marginEnd="8dp"/>
 
     <TextView
         android:id="@+id/tvMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxWidth="280dp"
         android:background="@drawable/bg_bubble_bot"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp"
-        android:textColor="@android:color/black"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:autoLink="web"
+        android:linksClickable="true"
+        android:textColor="#333333"
         android:textSize="15sp"
-        android:lineSpacingExtra="2dp" />
-
+        android:elevation="1dp"/>
 </LinearLayout>

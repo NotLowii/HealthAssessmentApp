@@ -1,44 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/nav_header_height"
-    android:background="@drawable/gradient2"
-
+    android:layout_height="190dp"
+    android:background="@color/purple_700"
     android:orientation="vertical"
-    android:padding="@dimen/nav_header_padding"
-    android:gravity="start|center_vertical"> <!-- Align left, not center -->
+    android:padding="24dp"
+    android:gravity="bottom">
 
-    <!-- Profile image with round shape + 3D effect -->
-    <ImageView
-        android:id="@+id/imgProfile"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:layout_marginStart="8dp"
-        android:contentDescription="@string/nav_header_desc"
-        android:scaleType="centerCrop"
-        android:src="@mipmap/ic_launcher"
-        android:background="@drawable/circle_background"
-        android:elevation="6dp"
-        android:clipToOutline="true" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <!-- App title or user name -->
+        <ImageView
+            android:id="@+id/imgProfile"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:contentDescription="Profile Image"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher"
+            android:background="@drawable/circle_background"
+            android:backgroundTint="@android:color/white"
+            android:padding="2dp"
+            android:elevation="4dp"/>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+        <ImageView
+            android:id="@+id/imgSettingsHeader"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/settings_icon"
+            android:clickable="true"
+            android:focusable="true"
+            app:tint="@android:color/white"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="16dp"/>
+
     <TextView
         android:id="@+id/tvHeaderTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:text="@string/app_name"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:textColor="@color/white"/>
+        android:textColor="@android:color/white"
+        android:shadowColor="#40000000"
+        android:shadowDx="1"
+        android:shadowDy="1"
+        android:shadowRadius="2"/>
 
-    <!-- Subtitle or welcome message -->
     <TextView
-        android:id="@+id/tvHeaderSubtitle"
+        android:id="@+id/tvNavUsername"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/nav_welcome_message"
-        android:textSize="14sp"
-        android:textColor="@color/white"/>
+        android:text="Guest User"
+        android:textStyle="bold"
+        android:shadowColor="#40000000"
+        android:textColor="@android:color/white"
+        android:layout_marginTop="4dp"/>
+
 </LinearLayout>
