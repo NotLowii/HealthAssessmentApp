@@ -6,7 +6,6 @@ import android.text.TextUtils
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.healthassessment.R
 import com.example.healthassessment.data.network.RetrofitClient
@@ -79,19 +78,13 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val profileResponse = RetrofitClient.api.getUserProfile("Bearer $token")
-
                 if (profileResponse.isSuccessful && profileResponse.body() != null) {
-                    //Handle String "0"
                     val isActive = profileResponse.body()!!.is_active?.toString() ?: "1"
                     if (isActive == "0") {
-                        withContext(Dispatchers.Main) {
-                            handleAuthError(401)
-                        }
+                        withContext(Dispatchers.Main) { handleAuthError(401) }
                     }
                 } else if (profileResponse.code() == 401 || profileResponse.code() == 403) {
-                    withContext(Dispatchers.Main) {
-                        handleAuthError(profileResponse.code())
-                    }
+                    withContext(Dispatchers.Main) { handleAuthError(profileResponse.code()) }
                 }
             } catch (e: Exception) { }
         }
@@ -105,33 +98,28 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             addMessageToUi(ChatUiMessage.Text(userMessage, true))
         }
 
-        binding.progressBar.visibility = View.VISIBLE
+        // Show typing animation bubble instead of center screen loader
+        adapter.addMessage(ChatUiMessage.Loading)
+        scrollToBottom()
 
         CoroutineScope(Dispatchers.IO).launch {
             val token = sessionManager.getToken()
             if (!token.isNullOrEmpty()) {
                 try {
                     val profileResponse = RetrofitClient.api.getUserProfile("Bearer $token")
-
                     if (profileResponse.isSuccessful && profileResponse.body() != null) {
-                        // Handle String "0"
                         val isActive = profileResponse.body()!!.is_active?.toString() ?: "1"
                         if (isActive == "0") {
-                            withContext(Dispatchers.Main) {
-                                handleAuthError(401)
-                            }
+                            withContext(Dispatchers.Main) { handleAuthError(401) }
                             return@launch
                         }
                     } else if (profileResponse.code() == 401 || profileResponse.code() == 403) {
-                        withContext(Dispatchers.Main) {
-                            handleAuthError(profileResponse.code())
-                        }
+                        withContext(Dispatchers.Main) { handleAuthError(profileResponse.code()) }
                         return@launch
                     }
                 } catch (e: Exception) { }
             }
 
-            // Proceed to AI
             try {
                 val json = JSONObject().apply {
                     put("sender", "android_user")
@@ -143,25 +131,43 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                 val response = client.newCall(request).execute()
                 val responseString = response.body?.string().orEmpty()
 
-                if (!response.isSuccessful) {
-                    showBotMessage("ACC Care just went offline. Please try again later.")
-                    return@launch
-                }
+                withContext(Dispatchers.Main) {
+                    // Remove typing animation before showing response
+                    adapter.removeLoading()
 
-                val responses = JSONArray(responseString)
-                for (i in 0 until responses.length()) {
-                    val text = responses.getJSONObject(i).optString("text")
-                    if (text.isNotEmpty()) showBotMessage(text)
+                    if (!response.isSuccessful) {
+                        showBotMessage("ACC Care just went offline. Please try again later.")
+                        return@withContext
+                    }
+
+                    val responses = JSONArray(responseString)
+                    val firstNewMessageIndex = messages.size // Record index for scrolling
+                    var hasNewMessages = false
+
+                    for (i in 0 until responses.length()) {
+                        val text = responses.getJSONObject(i).optString("text")
+                        if (text.isNotEmpty()) {
+                            messages.add(ChatUiMessage.Text(text, false))
+                            adapter.notifyItemInserted(messages.size - 1)
+                            hasNewMessages = true
+                        }
+                    }
+
+                    if (hasNewMessages) {
+                        saveChatHistory()
+                        // Scroll to the TOP of the first new bot message
+                        val layoutManager = binding.recyclerViewChat.layoutManager as LinearLayoutManager
+                        layoutManager.scrollToPositionWithOffset(firstNewMessageIndex, 0)
+                    }
                 }
             } catch (e: Exception) {
-                showBotMessage("Connection lost.")
-            } finally {
-                withContext(Dispatchers.Main) { binding.progressBar.visibility = View.GONE }
+                withContext(Dispatchers.Main) {
+                    adapter.removeLoading()
+                    showBotMessage("Connection lost.")
+                }
             }
         }
     }
-
-
 
     private fun checkBotStatus() {
         binding.progressBar.visibility = View.VISIBLE
@@ -215,8 +221,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             when (msg) {
                 is ChatUiMessage.Text -> ChatHistoryItem("TEXT", msg.text, msg.isUser)
                 is ChatUiMessage.Options -> ChatHistoryItem("OPTIONS", "", false, msg.options)
+                is ChatUiMessage.Loading -> ChatHistoryItem("LOADING", "", false)
             }
-        }
+        }.filter { it.type != "LOADING" } // Prevent saving the loading bubble to history
+
         val json = gson.toJson(historyItems)
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_HISTORY, json).apply()
@@ -249,7 +257,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return if (item.itemId == R.id.action_clear_chat) {
-            // clearChatHistory() // Uncomment if you have this method
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             prefs.edit().remove(KEY_HISTORY).apply()
             messages.clear()
@@ -263,5 +270,4 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             binding.recyclerViewChat.scrollToPosition(messages.size - 1)
         }
     }
-
 }

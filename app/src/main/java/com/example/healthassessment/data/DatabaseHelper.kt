@@ -9,12 +9,14 @@ class DatabaseHelper(context: Context) :
     SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
 
     override fun onCreate(db: SQLiteDatabase) {
-        // 1. Create Users Table
+        // 1. Create Users Table (✅ Added Email and Phone Columns)
         val createUsers = """
             CREATE TABLE IF NOT EXISTS $TABLE_USERS (
                 $COLUMN_ID INTEGER PRIMARY KEY AUTOINCREMENT,
                 $COLUMN_SCHOOL_ID TEXT UNIQUE, 
                 $COLUMN_USER_NAME TEXT,
+                $COLUMN_USER_EMAIL TEXT,
+                $COLUMN_USER_PHONE TEXT,
                 $COLUMN_USER_PASSWORD TEXT
             );
         """.trimIndent()
@@ -81,13 +83,11 @@ class DatabaseHelper(context: Context) :
         onCreate(db)
     }
 
-    // ✅ FIXED: Now uses the constants defined in companion object
-    // ✅ FIX: Save the Server ID specifically
+    // ✅ FIX: Save the Server ID, Email, and Phone
     fun addUser(user: User): Boolean {
         val db = this.writableDatabase
         val values = ContentValues()
 
-        // IMPORTANT: Force the local DB to use the Server's ID
         if (user.id != -1L) {
             values.put(COLUMN_ID, user.id)
         }
@@ -95,9 +95,10 @@ class DatabaseHelper(context: Context) :
         values.put(COLUMN_USER_NAME, user.username)
         values.put(COLUMN_USER_PASSWORD, user.password)
         values.put(COLUMN_SCHOOL_ID, user.schoolId)
+        values.put(COLUMN_USER_EMAIL, user.email)
+        values.put(COLUMN_USER_PHONE, user.phone)
 
         return try {
-            // Use REPLACE to update if the user already exists (prevents duplicates)
             val result = db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
             db.close()
             result != -1L
@@ -120,7 +121,6 @@ class DatabaseHelper(context: Context) :
         return schoolId
     }
 
-    // ✅ FIXED: Query now selects correct column "username" instead of "name"
     fun getUsername(userId: Long): String? {
         val db = this.readableDatabase
         val cursor = db.rawQuery("SELECT $COLUMN_USER_NAME FROM $TABLE_USERS WHERE $COLUMN_ID = ?", arrayOf(userId.toString()))
@@ -133,12 +133,45 @@ class DatabaseHelper(context: Context) :
         return name
     }
 
-    fun updateUserInfo(userId: Long, username: String, password: String?): Boolean {
+    // ✅ NEW: Get Email
+    fun getEmail(userId: Long): String? {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery("SELECT $COLUMN_USER_EMAIL FROM $TABLE_USERS WHERE $COLUMN_ID = ?", arrayOf(userId.toString()))
+        var email: String? = null
+        if (cursor.moveToFirst()) {
+            email = cursor.getString(0)
+        }
+        cursor.close()
+        db.close()
+        return email
+    }
+
+    // ✅ NEW: Get Phone
+    fun getPhone(userId: Long): String? {
+        val db = this.readableDatabase
+        val cursor = db.rawQuery("SELECT $COLUMN_USER_PHONE FROM $TABLE_USERS WHERE $COLUMN_ID = ?", arrayOf(userId.toString()))
+        var phone: String? = null
+        if (cursor.moveToFirst()) {
+            phone = cursor.getString(0)
+        }
+        cursor.close()
+        db.close()
+        return phone
+    }
+
+    // ✅ FIX: Allow updating email and phone too
+    fun updateUserInfo(userId: Long, username: String, password: String?, email: String? = null, phone: String? = null): Boolean {
         val db = writableDatabase
         val values = ContentValues().apply {
             put(COLUMN_USER_NAME, username)
             if (!password.isNullOrEmpty()) {
                 put(COLUMN_USER_PASSWORD, password)
+            }
+            if (!email.isNullOrEmpty()) {
+                put(COLUMN_USER_EMAIL, email)
+            }
+            if (!phone.isNullOrEmpty()) {
+                put(COLUMN_USER_PHONE, phone)
             }
         }
         val rows = db.update(TABLE_USERS, values, "$COLUMN_ID = ?", arrayOf(userId.toString()))
@@ -197,24 +230,29 @@ class DatabaseHelper(context: Context) :
     // ✅ Data Classes
     data class MessageEntity(val message: String, val isUser: Boolean, val timestamp: String)
 
-    // ✅ Constants & User Data Class (Added to fix red errors)
+    // ✅ Constants
     companion object {
         private const val DB_NAME = "health_assessment.db"
-        private const val DB_VERSION = 2
+        // Increased Version to force database update
+        private const val DB_VERSION = 3
 
         // Table & Columns
         const val TABLE_USERS = "users"
         const val COLUMN_ID = "id"
         const val COLUMN_SCHOOL_ID = "school_id"
         const val COLUMN_USER_NAME = "username"
+        const val COLUMN_USER_EMAIL = "email"
+        const val COLUMN_USER_PHONE = "phone"
         const val COLUMN_USER_PASSWORD = "password"
     }
 }
 
-// ✅ Added User class here so 'addUser(user: User)' works
+// ✅ Added Email and Phone to User Data Class
 data class User(
     val id: Long = -1,
     val schoolId: String,
     val username: String,
-    val password: String
+    val password: String,
+    val email: String = "",
+    val phone: String = ""
 )

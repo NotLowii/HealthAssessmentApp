@@ -12,7 +12,9 @@ import kotlinx.coroutines.*
 
 class AssessmentActivity : BaseActivity() {
 
+    private lateinit var tvAssessmentType: TextView // ✅ Added Assessment Type View
     private lateinit var tvQuestion: TextView
+    private lateinit var tvExplanation: TextView
     private lateinit var rgOptions: RadioGroup
     private lateinit var btnPrevious: Button
     private lateinit var btnNext: Button
@@ -26,6 +28,7 @@ class AssessmentActivity : BaseActivity() {
     private val answers = mutableMapOf<Int, Int>()
 
     private val questions = listOf(
+        // PHQ-9 (Questions 1-9)
         "Little interest or pleasure in doing things.",
         "Feeling down, depressed, or hopeless.",
         "Trouble falling or staying asleep, or sleeping too much.",
@@ -35,6 +38,8 @@ class AssessmentActivity : BaseActivity() {
         "Trouble concentrating on things, such as reading the newspaper or watching television.",
         "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual.",
         "Thoughts that you would be better off dead, or of hurting yourself in some way.",
+
+        // GAD-7 (Questions 10-16)
         "Feeling nervous, anxious, or on edge.",
         "Not being able to stop or control worrying.",
         "Worrying too much about different things.",
@@ -42,6 +47,28 @@ class AssessmentActivity : BaseActivity() {
         "Being so restless that it is hard to sit still.",
         "Becoming easily annoyed or irritable.",
         "Feeling afraid as if something awful might happen."
+    )
+
+    private val explanations = listOf(
+        // PHQ-9 Explanations
+        "Think about your hobbies, work, or activities you usually enjoy.",
+        "This includes feelings of sadness, emptiness, or frequent crying.",
+        "Consider if you are waking up too early, tossing and turning, or sleeping much more than usual.",
+        "Even when you haven't done physically exhausting tasks.",
+        "Noticeable changes in your eating habits or weight without trying.",
+        "Feeling like you are letting others down or experiencing intense feelings of guilt.",
+        "Struggling to focus on simple tasks like reading or following a conversation.",
+        "Physical restlessness or sluggishness that others might have noticed.",
+        "Any thoughts of self-harm or wishing you wouldn't wake up.",
+
+        // GAD-7 Explanations
+        "A general sense of anxiety, panic, or being overwhelmed.",
+        "When your anxious thoughts feel completely out of your control.",
+        "Anxiety about multiple things, big or small, happening in your life.",
+        "Feeling physically tense, having tight muscles, or being unable to unwind.",
+        "A strong urge to move around due to inner nervous energy.",
+        "Having a much shorter temper or getting frustrated easily by small things.",
+        "A persistent sense of doom or expecting the worst-case scenario to happen."
     )
 
     private val options = listOf("Not at all", "Several days", "More than half the days", "Nearly every day")
@@ -56,7 +83,9 @@ class AssessmentActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
+        tvAssessmentType = findViewById(R.id.tvAssessmentType) // ✅ Bind the new view
         tvQuestion = findViewById(R.id.tvQuestion)
+        tvExplanation = findViewById(R.id.tvExplanation)
         rgOptions = findViewById(R.id.rgOptions)
         btnPrevious = findViewById(R.id.btnPrevious)
         btnNext = findViewById(R.id.btnNext)
@@ -91,8 +120,20 @@ class AssessmentActivity : BaseActivity() {
     private fun showQuestion() {
         val progress = ((currentQuestionIndex + 1) * 100) / questions.size
         progressBar.progress = progress
+
+        // Determine if it's PHQ-9 or GAD-7 based on the question index
+        val assessmentType = if (currentQuestionIndex < 9) {
+            "Assessment Type: PHQ-9"
+        } else {
+            "Assessment Type: GAD-7"
+        }
+
+        // ✅ Inject the text into their respective views
+        tvAssessmentType.text = assessmentType
         tvQuestionNumber.text = "QUESTION ${currentQuestionIndex + 1} OF ${questions.size}"
+
         tvQuestion.text = "Q${currentQuestionIndex + 1}: ${questions[currentQuestionIndex]}"
+        tvExplanation.text = explanations[currentQuestionIndex]
 
         rgOptions.setOnCheckedChangeListener(null)
         rgOptions.removeAllViews()
@@ -189,8 +230,9 @@ class AssessmentActivity : BaseActivity() {
                     RetrofitClient.api.submitAssessment("Bearer $token", req)
                 }
 
-                // ✅ 2. SECURITY CHECK
                 if (handleAuthError(res.code())) {
+                    btnSubmit.isEnabled = true
+                    btnSubmit.text = "Submit Assessment"
                     return@launch
                 }
 
@@ -204,12 +246,14 @@ class AssessmentActivity : BaseActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    Toast.makeText(this@AssessmentActivity, "Submit failed: ${res.code()}", Toast.LENGTH_SHORT).show()
+                    val errorStr = res.errorBody()?.string() ?: "Unknown Server Error"
+                    Toast.makeText(this@AssessmentActivity, "Laravel Error: $errorStr", Toast.LENGTH_LONG).show()
+
                     btnSubmit.isEnabled = true
                     btnSubmit.text = "Submit Assessment"
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@AssessmentActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AssessmentActivity, "App Error: ${e.message}", Toast.LENGTH_LONG).show()
                 btnSubmit.isEnabled = true
                 btnSubmit.text = "Submit Assessment"
             }

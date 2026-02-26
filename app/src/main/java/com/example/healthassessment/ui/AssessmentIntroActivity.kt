@@ -18,13 +18,11 @@ class AssessmentIntroActivity : BaseActivity() {
 
         val tvIntro: TextView = findViewById(R.id.tvAssessmentIntro)
         tvIntro.text = """
-            The PHQ‑9 (Patient Health Questionnaire) and GAD‑7 (General Anxiety Disorder) questionnaires
-            are widely used clinical tools designed to screen for depression and anxiety.
-
-            Each assessment asks about your experiences over the last two weeks. Your responses help
-            gauge the severity of symptoms and can guide discussions with healthcare professionals.
-
-            This self‑assessment is not a diagnosis but can provide insight into your current mental well‑being.
+            The PHQ-9 (Patient Health Questionnaire) and GAD-7 (Generalized Anxiety Disorder) are widely used clinical tools designed to screen for depression and anxiety.
+        
+            While this self-assessment is not a medical diagnosis, it offers valuable insight into your current mental well-being and can help guide discussions with healthcare professionals.
+        
+            Your responses are strictly private and will be used to provide personalized support. Please answer honestly based on how you have felt over the past two weeks.
         """.trimIndent()
 
         // Start assessment on button click

@@ -5,6 +5,8 @@ import android.text.util.Linkify
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -25,12 +27,14 @@ class ChatAdapter(
         private const val VIEW_USER = 1
         private const val VIEW_BOT_TEXT = 2
         private const val VIEW_BOT_OPTIONS = 3
+        private const val VIEW_LOADING = 4 // Added Loading Type
     }
 
     override fun getItemViewType(position: Int): Int {
         return when (val item = items[position]) {
             is ChatUiMessage.Text -> if (item.isUser) VIEW_USER else VIEW_BOT_TEXT
             is ChatUiMessage.Options -> VIEW_BOT_OPTIONS
+            is ChatUiMessage.Loading -> VIEW_LOADING
         }
     }
 
@@ -39,6 +43,7 @@ class ChatAdapter(
         return when (viewType) {
             VIEW_USER -> TextVH(inflater.inflate(R.layout.item_message_user, parent, false))
             VIEW_BOT_TEXT -> TextVH(inflater.inflate(R.layout.item_message_bot, parent, false))
+            VIEW_LOADING -> LoadingVH(inflater.inflate(R.layout.layout_chat_bot_loading, parent, false))
             else -> OptionsVH(inflater.inflate(R.layout.item_message_bot_options, parent, false))
         }
     }
@@ -47,6 +52,7 @@ class ChatAdapter(
         when (val item = items[position]) {
             is ChatUiMessage.Text -> (holder as TextVH).bind(item.text)
             is ChatUiMessage.Options -> (holder as OptionsVH).bind(item.options, listener)
+            is ChatUiMessage.Loading -> (holder as LoadingVH).startAnimation()
         }
     }
 
@@ -62,17 +68,36 @@ class ChatAdapter(
         }
     }
 
+    // Removes the "Typing..." bubble once the bot replies
+    fun removeLoading() {
+        val position = items.indexOfFirst { it is ChatUiMessage.Loading }
+        if (position != -1) {
+            items.removeAt(position)
+            notifyItemRemoved(position)
+        }
+    }
+
     class TextVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val tv: TextView = itemView.findViewById(R.id.tvMessage)
 
         fun bind(text: String) {
             tv.text = text
-
-            // ✅ GINAGAWANG CLICKABLE ANG MGA LINKS (WEB_URLS)
             Linkify.addLinks(tv, Linkify.WEB_URLS)
-
-            // ✅ BINIBIGAY ANG CONTROL SA ANDROID PARA MA-OPEN ANG BROWSER PAG-CLICK
             tv.movementMethod = LinkMovementMethod.getInstance()
+        }
+    }
+
+    // Handles the fading typing animation
+    class LoadingVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val tvLoading: TextView = itemView.findViewById(R.id.tvLoadingDots)
+
+        fun startAnimation() {
+            val anim = AlphaAnimation(0.3f, 1.0f).apply {
+                duration = 600
+                repeatMode = Animation.REVERSE
+                repeatCount = Animation.INFINITE
+            }
+            tvLoading.startAnimation(anim)
         }
     }
 

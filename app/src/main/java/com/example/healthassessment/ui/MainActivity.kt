@@ -1,6 +1,8 @@
 package com.example.healthassessment.ui
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
@@ -9,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
@@ -33,24 +36,28 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-
-
-        // Check for updates every time the app opens
         val updateManager = UpdateManager(this)
         updateManager.checkForUpdates()
 
-        // Initialize Database Helper
         dbHelper = DatabaseHelper(this)
 
-        // Setup Drawer Toggle
-        toggle = ActionBarDrawerToggle(
-            this,
-            binding.drawerLayout,
-            R.string.nav_open,
-            R.string.nav_close
-        )
+        toggle = ActionBarDrawerToggle(this, binding.drawerLayout, R.string.nav_open, R.string.nav_close)
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
+
+        // ✨ AESTHETIC PARALLAX PUSH EFFECT
+        binding.drawerLayout.setScrimColor(Color.parseColor("#20000000"))
+        binding.drawerLayout.addDrawerListener(object : androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
+                super.onDrawerSlide(drawerView, slideOffset)
+                // Pushes the main content to the right as the drawer opens
+                binding.mainContentContainer.translationX = drawerView.width * slideOffset * 0.8f
+            }
+            override fun onDrawerClosed(drawerView: View) {
+                super.onDrawerClosed(drawerView)
+                binding.mainContentContainer.translationX = 0f
+            }
+        })
 
         updateUserInterface()
         setupListeners()
@@ -60,32 +67,66 @@ class MainActivity : BaseActivity() {
         val userId = sessionManager.getUserId()
         val token = sessionManager.getToken()
 
+        // Always show the container
+        binding.logoutContainer.visibility = View.VISIBLE
+
+        // DYNAMIC UI: User vs Guest State
         if (!token.isNullOrEmpty()) {
-            binding.logoutContainer.visibility = View.VISIBLE
+            // --- LOGGED IN STATE ---
+            binding.btnLogoutCustom.apply {
+                text = "Sign Out"
+                setTextColor(Color.parseColor("#D32F2F")) // Professional Red
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+                strokeWidth = 3
+                strokeColor = ColorStateList.valueOf(Color.parseColor("#F0F0F0"))
+                setIconResource(android.R.drawable.ic_lock_power_off)
+                iconTint = ColorStateList.valueOf(Color.parseColor("#D32F2F"))
+            }
+            // Hide the Guest Mode badge
+            binding.badgeGuestMode.visibility = View.GONE
+
         } else {
-            binding.logoutContainer.visibility = View.GONE
+            // --- GUEST STATE ---
+            binding.btnLogoutCustom.apply {
+                text = "Log In / Register"
+                setTextColor(Color.WHITE)
+                backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
+                strokeWidth = 0
+                setIconResource(R.drawable.ic_login)
+                iconTint = ColorStateList.valueOf(Color.WHITE)
+            }
+            // Show the Guest Mode badge
+            binding.badgeGuestMode.visibility = View.VISIBLE
         }
 
-        val userName = if (userId != -1L) dbHelper.getUsername(userId) ?: "Guest" else "Guest"
-        val greeting = getDynamicGreeting()
+        // Get the name if it exists, otherwise keep it null/empty
+        val userName = if (userId != -1L) dbHelper.getUsername(userId) else null
 
-        binding.welcomeText.text = "$greeting\n$userName"
+        if (!userName.isNullOrEmpty()) {
+            // Show Greeting + Name (with newline)
+            binding.welcomeText.text = "${getDynamicGreeting()}\n$userName"
+        } else {
+            // Show ONLY Greeting (no newline, no "Guest")
+            binding.welcomeText.text = getDynamicGreeting()
+        }
 
         // Update Navigation Drawer Header
         val headerView = binding.navView.getHeaderView(0)
-        val navUsername = headerView.findViewById<TextView>(R.id.tvNavUsername)
-        if (navUsername != null) navUsername.text = userName
+        headerView.findViewById<TextView>(R.id.tvNavUsername)?.text = userName
 
-        val settingsIcon = headerView.findViewById<ImageView>(R.id.imgSettingsHeader)
-        settingsIcon?.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        // Settings Icon Logic in Header
+        headerView.findViewById<ImageView>(R.id.imgSettingsHeader)?.setOnClickListener {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
+            if (sessionManager.getToken().isNullOrEmpty()) {
+                showLoginAlert("You must log in to access Settings.")
+            } else {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }
         }
     }
 
     private fun getDynamicGreeting(): String {
-        val calendar = Calendar.getInstance()
-        val hour = calendar.get(Calendar.HOUR_OF_DAY)
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         return when (hour) {
             in 0..11 -> "GOOD MORNING!"
             in 12..17 -> "GOOD AFTERNOON!"
@@ -97,14 +138,19 @@ class MainActivity : BaseActivity() {
         binding.btnMenu.setOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
 
         binding.btnLogoutCustom.setOnClickListener {
-            sessionManager.clearAuth()
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
+            if (!sessionManager.getToken().isNullOrEmpty()) {
+                sessionManager.clearAuth()
+                Toast.makeText(this, "Signed out successfully", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, AuthActivity::class.java))
+                finish()
+            } else {
+                // Just send them to login without finishing
+                startActivity(Intent(this, AuthActivity::class.java))
+            }
         }
 
         binding.btnGetStarted.setOnClickListener {
-            val token = sessionManager.getToken()
-            if (token.isNullOrEmpty()) {
+            if (sessionManager.getToken().isNullOrEmpty()) {
                 showLoginAlert("You must log in to take an assessment.")
             } else {
                 checkAssessmentEligibility()
@@ -112,8 +158,7 @@ class MainActivity : BaseActivity() {
         }
 
         binding.fabChat.setOnClickListener {
-            val token = sessionManager.getToken()
-            if (token.isNullOrEmpty()) {
+            if (sessionManager.getToken().isNullOrEmpty()) {
                 showLoginAlert("You must be logged in to chat with the AI.")
             } else {
                 startActivity(Intent(this, ChatActivity::class.java))
@@ -131,14 +176,13 @@ class MainActivity : BaseActivity() {
             R.id.nav_assessment -> binding.btnGetStarted.performClick()
             R.id.nav_chat -> binding.fabChat.performClick()
             R.id.nav_history -> {
-                if (sessionManager.getToken().isNullOrEmpty()) {
-                    showLoginAlert("You must be logged in to view history.")
-                } else {
-                    startActivity(Intent(this, HistoryActivity::class.java))
-                }
+                if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must be logged in to view history.")
+                else startActivity(Intent(this, HistoryActivity::class.java))
             }
-            R.id.nav_guidance -> startActivity(Intent(this, GuidanceActivity::class.java))
-            R.id.nav_settings -> startActivity(Intent(this, SettingsActivity::class.java))
+            R.id.nav_settings -> {
+                if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must log in to access Settings.")
+                else startActivity(Intent(this, SettingsActivity::class.java))
+            }
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START)
     }
@@ -149,34 +193,22 @@ class MainActivity : BaseActivity() {
 
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                // Fetch assessment history from API
                 val response = withContext(Dispatchers.IO) {
                     RetrofitClient.api.getMyAssessments("Bearer $token")
                 }
 
-                if (handleAuthError(response.code())) {
-                    return@launch
-                }
-
                 if (response.isSuccessful && response.body() != null) {
                     val history = response.body()!!
-                    if (history.isEmpty()) {
+                    if (history.isEmpty() || canTakeAssessment(history[0].created_at)) {
                         checkConsentAndStartAssessment()
                     } else {
-                        val latestAssessment = history[0]
-                        if (canTakeAssessment(latestAssessment.created_at)) {
-                            checkConsentAndStartAssessment()
-                        } else {
-                            showWeeklyLimitAlert(latestAssessment.created_at)
-                        }
+                        showWeeklyLimitAlert(history[0].created_at)
                     }
                 } else {
-                    // Fallback if server error (e.g. offline mode)
                     checkConsentAndStartAssessment()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "Network Error. Proceeding offline.", Toast.LENGTH_SHORT).show()
-                checkConsentAndStartAssessment()
+                Toast.makeText(this@MainActivity, "Connection Error", Toast.LENGTH_SHORT).show()
             } finally {
                 binding.btnGetStarted.isEnabled = true
             }
@@ -185,73 +217,43 @@ class MainActivity : BaseActivity() {
 
     private fun canTakeAssessment(lastDateString: String?): Boolean {
         if (lastDateString == null) return true
-
-
-        val formats = listOf(
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US),
-            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US),
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
-        )
-
-        var lastDate: Date? = null
-        for (format in formats) {
-            try {
-                format.timeZone = TimeZone.getTimeZone("UTC")
-                lastDate = format.parse(lastDateString)
-                if (lastDate != null) break
-            } catch (e: Exception) { continue }
-        }
-
-        if (lastDate == null) return true
-
-        // Check if 7 days have passed
-        val diff = Date().time - lastDate.time
-        val daysDiff = TimeUnit.MILLISECONDS.toDays(diff)
-        return daysDiff >= 7
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return try {
+            val lastDate = format.parse(lastDateString)
+            val diff = Date().time - (lastDate?.time ?: 0L)
+            TimeUnit.MILLISECONDS.toDays(diff) >= 7
+        } catch (e: Exception) { true }
     }
 
     private fun checkConsentAndStartAssessment() {
-        val sp = getSharedPreferences("health_prefs", android.content.Context.MODE_PRIVATE)
-        val accepted = sp.getBoolean("assessment_consent_accepted", false)
-
-        if (!accepted) {
-            val intent = Intent(this, ConsentActivity::class.java)
-            intent.putExtra("type", "assessment")
-            startActivity(intent)
-        } else {
-            startActivity(Intent(this, AssessmentIntroActivity::class.java))
-        }
+        val accepted = getSharedPreferences("health_prefs", MODE_PRIVATE).getBoolean("assessment_consent_accepted", false)
+        if (!accepted) startActivity(Intent(this, ConsentActivity::class.java).apply { putExtra("type", "assessment") })
+        else startActivity(Intent(this, AssessmentIntroActivity::class.java))
     }
 
     private fun showWeeklyLimitAlert(lastDateString: String?) {
         AlertDialog.Builder(this)
             .setTitle("Weekly Limit Reached")
-            .setMessage("Assessments can only be taken once a week.\nLast assessment: $lastDateString")
-            .setPositiveButton("OK", null)
-            .show()
+            .setMessage("Assessments can only be taken once a week.\nLast: $lastDateString")
+            .setPositiveButton("OK", null).show()
     }
 
     private fun showLoginAlert(message: String) {
-        AlertDialog.Builder(this)
-            .setTitle("Login Required")
-            .setMessage(message)
-            .setPositiveButton("Go to Login") { _, _ ->
-                startActivity(Intent(this, LoginActivity::class.java))
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        val dialogView = layoutInflater.inflate(R.layout.dialog_login_required, null)
+        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        dialogView.findViewById<TextView>(R.id.tvDialogMessage).text = message
+        dialogView.findViewById<View>(R.id.btnDialogLogin).setOnClickListener {
+            dialog.dismiss()
+            startActivity(Intent(this, AuthActivity::class.java))
+        }
+        dialogView.findViewById<View>(R.id.btnDialogCancel).setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     override fun onResume() {
         super.onResume()
         updateUserInterface()
-    }
-
-    override fun onBackPressed() {
-        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            super.onBackPressed()
-        }
     }
 }

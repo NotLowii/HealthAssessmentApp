@@ -4,12 +4,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5">
+    android:background="#F2F4F8">
 
     <View
         android:id="@+id/headerBackground"
         android:layout_width="match_parent"
-        android:layout_height="200dp"
+        android:layout_height="260dp"
         android:background="@color/purple_700"
         app:layout_constraintTop_toTopOf="parent"/>
 
@@ -20,18 +20,22 @@
         android:background="@android:color/transparent"
         app:title="Guidance Support"
         app:titleTextColor="@android:color/white"
+        app:titleCentered="true"
         app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationIconTint="@android:color/white"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        android:elevation="0dp"/>
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="24dp"
+        app:cardCornerRadius="32dp"
+        app:cardElevation="2dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="#FFFFFF"
         app:cardBackgroundColor="@android:color/white"
         app:layout_constraintTop_toBottomOf="@+id/toolbarGuidance"
         app:layout_constraintBottom_toBottomOf="parent">
@@ -39,31 +43,43 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="24dp">
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="32dp"
+                android:paddingBottom="32dp">
 
-                <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:src="@drawable/ic_menu_guidance_office"
-                    app:tint="@color/purple_700"
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="16dp"
-                    android:background="@drawable/circle_background"
-                    android:padding="16dp"
-                    android:backgroundTint="#F3E5F5"/> <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="We are here for you"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                android:textColor="@color/black"
-                android:gravity="center"
-                android:layout_marginBottom="8dp"/>
+                    app:cardCornerRadius="32dp"
+                    app:cardElevation="4dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#FFFFFF"
+                    app:cardBackgroundColor="#F8F6FC"
+                    android:layout_marginBottom="20dp">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_menu_guidance_office"
+                        app:tint="@color/purple_700" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="We are here for you"
+                    android:textSize="22sp"
+                    android:fontFamily="sans-serif-black"
+                    android:textColor="#1D1D1D"
+                    android:gravity="center"
+                    android:layout_marginBottom="8dp"/>
 
                 <TextView
                     android:id="@+id/tvGuidanceInfo"
@@ -71,163 +87,159 @@
                     android:layout_height="wrap_content"
                     android:text="Our school guidance counselors are ready to listen and support you. You can reach out through the channels below."
                     android:textSize="14sp"
-                    android:textColor="#666666"
+                    android:textColor="#888888"
                     android:gravity="center"
-                    android:lineSpacingExtra="4dp"
+                    android:lineSpacingExtra="5dp"
                     android:layout_marginBottom="32dp"/>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EEEEEE"
-                    android:layout_marginBottom="24dp"/>
-
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="20dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_person"
-                        app:tint="@color/purple_700"
-                        android:background="@drawable/circle_background"
-                        android:backgroundTint="#F5F5F5"
-                        android:padding="8dp"/>
+                    android:layout_marginBottom="12dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F0F0F0"
+                    app:cardBackgroundColor="#FAFAFC">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="16dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/purple_700"
+                            android:padding="10dp"
+                            android:background="@drawable/circle_background"
+                            android:backgroundTint="#FFFFFF"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="School Adviser"
-                            android:textSize="12sp"
-                            android:textColor="#888888"/>
-                        <TextView
-                            android:id="@+id/tvGuidanceAdvisor"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="JOEL D. COMALING, Dev.Ed.D."
-                            android:textStyle="bold"
-                            android:textColor="@color/black"
-                            android:textSize="15sp"/>
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="16dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="School Adviser" android:textSize="11sp" android:textStyle="bold" android:textColor="#A0A0A0" android:letterSpacing="0.05"/>
+                            <TextView android:id="@+id/tvGuidanceAdvisor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="JOEL D. COMALING, Dev.Ed.D." android:fontFamily="sans-serif-bold" android:textColor="#1D1D1D" android:textSize="14sp"/>
+                        </LinearLayout>
                     </LinearLayout>
-                </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                <LinearLayout
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="20dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/facebook_icon"
-                        android:background="@drawable/circle_background"
-                        android:backgroundTint="#F5F5F5"
-                        android:padding="3dp"/>
+                    android:layout_marginBottom="12dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F0F0F0"
+                    app:cardBackgroundColor="#FAFAFC">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Social Media"
-                            android:textSize="12sp"
-                            android:textColor="#888888"/>
-                        <TextView
-                            android:id="@+id/tvGuidanceFacebook"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Guidance Office Page"
-                            android:textStyle="bold"
-                            android:textColor="@color/purple_700"
-                            android:textSize="15sp"
-                            android:clickable="true"
-                            android:foreground="?attr/selectableItemBackground"/>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="32dp">
-
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:src="@drawable/ic_location"
-                        app:tint="@color/purple_700"
-                        android:background="@drawable/circle_background"
-                        android:backgroundTint="#F5F5F5"
-                        android:padding="8dp"/>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:layout_marginStart="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Location"
-                            android:textSize="12sp"
-                            android:textColor="#888888"/>
-                        <TextView
-                            android:id="@+id/tvGuidanceOffice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ACC Guidance Office"
-                            android:textStyle="bold"
-                            android:textColor="@color/black"
-                            android:textSize="15sp"/>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <androidx.cardview.widget.CardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardCornerRadius="8dp"
-                    app:cardBackgroundColor="#FFEBEE"
-                    app:cardElevation="0dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
                         android:padding="16dp"
-                        android:orientation="horizontal">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/facebook_icon"
+                            android:padding="4dp"
+                            android:background="@drawable/circle_background"
+                            android:backgroundTint="#FFFFFF"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="16dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Social Media" android:textSize="11sp" android:textStyle="bold" android:textColor="#A0A0A0" android:letterSpacing="0.05"/>
+                            <TextView android:id="@+id/tvGuidanceFacebook" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Guidance Office Page" android:fontFamily="sans-serif-bold" android:textColor="@color/purple_700" android:textSize="14sp"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="28dp"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#F0F0F0"
+                    app:cardBackgroundColor="#FAFAFC">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/ic_location"
+                            app:tint="@color/purple_700"
+                            android:padding="10dp"
+                            android:background="@drawable/circle_background"
+                            android:backgroundTint="#FFFFFF"/>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="16dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Location" android:textSize="11sp" android:textStyle="bold" android:textColor="#A0A0A0" android:letterSpacing="0.05"/>
+                            <TextView android:id="@+id/tvGuidanceOffice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ACC Guidance Office" android:fontFamily="sans-serif-bold" android:textColor="#1D1D1D" android:textSize="14sp"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="20dp"
+                    app:cardBackgroundColor="#FFF1F1"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#FFCDD2">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="20dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:src="@android:drawable/ic_dialog_alert"
-                            app:tint="@color/red_alert"/>
+                            app:tint="#D32F2F"/>
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="16dp"
                             android:text="If you are in urgent crisis, please call emergency services immediately."
-                            android:textColor="#C62828"
+                            android:textColor="#B71C1C"
                             android:textSize="13sp"
-                            android:textStyle="bold"/>
+                            android:fontFamily="sans-serif-medium"
+                            android:lineSpacingExtra="3dp"/>
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>
         </ScrollView>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,17 +1,22 @@
 package com.example.healthassessment.data.network
 
+// ✅ This single line imports everything you need, including the new AssessmentDetailResponse!
 import com.example.healthassessment.data.network.dto.*
 import com.example.healthassessment.data.model.AssessmentHistoryItem
-import com.example.healthassessment.data.model.AssessmentDetailResponse
 import retrofit2.Response
 import retrofit2.http.*
 import okhttp3.ResponseBody
 
 interface ApiService {
 
-    // ✅ NEW: Request OTP without saving user
     @POST("api/request-register-otp")
     suspend fun requestRegisterOtp(@Body request: RequestOtpRequest): Response<ResponseBody>
+
+    @POST("api/request-update-otp")
+    suspend fun requestUpdateOtp(
+        @Header("Authorization") token: String,
+        @Body request: RequestOtpRequest
+    ): Response<ResponseBody>
 
     @POST("api/register")
     suspend fun register(@Body request: RegisterRequest): Response<AuthResponse>
@@ -36,8 +41,12 @@ interface ApiService {
     ): Response<ResponseBody>
 
     @POST("api/update_profile")
-    suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<UserResponse>
+    suspend fun updateProfile(
+        @Header("Authorization") token: String,
+        @Body request: UpdateProfileRequest
+    ): Response<UserResponse>
 
+    // ✅ This is now using the correct DTO from the top import!
     @GET("api/assessments/{id}")
     suspend fun getAssessmentDetails(
         @Header("Authorization") token: String,

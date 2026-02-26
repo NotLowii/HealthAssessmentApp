@@ -11,7 +11,7 @@ import com.example.healthassessment.data.network.dto.LoginRequest
 import com.example.healthassessment.data.session.SessionManager
 import com.example.healthassessment.databinding.ActivityLoginBinding
 import kotlinx.coroutines.*
-import org.json.JSONObject // ✅ Added for JSON parsing
+import org.json.JSONObject
 
 class LoginActivity : AppCompatActivity() {
 
@@ -55,16 +55,18 @@ class LoginActivity : AppCompatActivity() {
                     if (res.isSuccessful && res.body() != null) {
                         val body = res.body()!!
 
-
                         val db = DatabaseHelper(this@LoginActivity)
+
+                        // ✅ FIX: Now saving Email and Phone to the local Database for the Settings screen!
                         val userObj = User(
                             id = body.user.id,
                             schoolId = body.user.school_id ?: "N/A",
                             username = body.user.name,
-                            password = password
+                            password = password,
+                            email = body.user.email,                   // Added
+                            phone = body.user.phone_number ?: ""       // Added
                         )
                         db.addUser(userObj)
-
 
                         session.saveAuthToken(body.token)
                         session.saveUserId(body.user.id)

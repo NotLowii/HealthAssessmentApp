@@ -52,6 +52,18 @@
                     android:padding="24dp">
 
                     <TextView
+                        android:id="@+id/tvAssessmentType"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Assessment Type: PHQ-9"
+                        android:textColor="#424242"
+                        android:textStyle="bold"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.05"
+                        android:textSize="14sp"
+                        android:layout_marginBottom="4dp"/>
+
+                    <TextView
                         android:id="@+id/tvQuestionNumber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -72,6 +84,17 @@
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="8dp"/>
+
+                    <TextView
+                        android:id="@+id/tvExplanation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Think about your hobbies, work, or activities you usually enjoy."
+                        android:textColor="#757575"
+                        android:textSize="14sp"
+                        android:textStyle="italic"
+                        android:lineSpacingExtra="2dp"
                         android:layout_marginBottom="24dp"/>
 
                     <RadioGroup

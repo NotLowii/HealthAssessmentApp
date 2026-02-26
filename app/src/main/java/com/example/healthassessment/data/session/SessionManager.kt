@@ -7,7 +7,7 @@ import android.content.Context
  */
 class SessionManager(context: Context) {
 
-    private val prefs = context.getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
+    val prefs = context.getSharedPreferences("health_prefs", Context.MODE_PRIVATE)
 
     // ✅ NEW: Added this to fix the red error in VerifyOtpActivity
     fun saveAuthToken(token: String) {

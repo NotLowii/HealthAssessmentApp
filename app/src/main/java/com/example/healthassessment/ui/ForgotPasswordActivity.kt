@@ -1,44 +1,71 @@
 package com.example.healthassessment.ui
 
-import android.content.Intent
+import android.app.Dialog
 import android.os.Bundle
 import android.util.Patterns
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.databinding.ActivityForgotPasswordBinding
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-class ForgotPasswordActivity : AppCompatActivity() {
-    private lateinit var binding: ActivityForgotPasswordBinding
+class ForgotPasswordActivity : BottomSheetDialogFragment() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityForgotPasswordBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    private var _binding: ActivityForgotPasswordBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+        dialog.setOnShowListener {
+            val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let {
+                val behavior = BottomSheetBehavior.from(it)
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+            }
+        }
+        return dialog
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityForgotPasswordBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         binding.btnSendCode.setOnClickListener {
             val email = binding.etEmail.text.toString().trim()
 
-            // 1. Basic empty check
             if (email.isEmpty()) {
                 binding.etEmail.error = "Please enter your email"
                 binding.etEmail.requestFocus()
                 return@setOnClickListener
             }
 
-            // 2. Android format check (makes sure it has @ and .)
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
                 binding.etEmail.error = "Please enter a valid email format"
                 binding.etEmail.requestFocus()
                 return@setOnClickListener
             }
 
-            // If it passes local checks, send to server to verify existence
             sendCode(email)
         }
     }
@@ -49,7 +76,6 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // Call API
                 val response = RetrofitClient.api.forgotPassword(email)
 
                 withContext(Dispatchers.Main) {
@@ -57,32 +83,30 @@ class ForgotPasswordActivity : AppCompatActivity() {
                     binding.btnSendCode.text = "Send Reset Code"
 
                     if (response.isSuccessful) {
-                        // SUCCESS: Email exists and OTP was sent
-                        Toast.makeText(this@ForgotPasswordActivity, "Code sent to email!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Code sent to email!", Toast.LENGTH_SHORT).show()
 
-                        val intent = Intent(this@ForgotPasswordActivity, VerifyOtpActivity::class.java)
-                        intent.putExtra("EMAIL", email)
-                        intent.putExtra("RESET_MODE", true)
-                        startActivity(intent)
-                        finish()
+                        // NEW: Open OTP Modal using Bundle instead of Intent
+                        val otpModal = VerifyOtpActivity()
+                        otpModal.arguments = Bundle().apply {
+                            putString("EMAIL", email)
+                            putBoolean("RESET_MODE", true)
+                        }
+                        otpModal.show(parentFragmentManager, "VerifyOtpModal")
+
+                        dismiss() // Closes the forgot password modal automatically
                     } else {
-                        // ERROR: Read the specific validation error from Laravel
                         val errorBody = response.errorBody()?.string()
                         var msg = "Failed to send reset code"
 
                         try {
                             if (errorBody != null) {
                                 val json = JSONObject(errorBody)
-
-                                // Laravel validation errors are nested inside an "errors" object
                                 if (json.has("errors")) {
                                     val errors = json.getJSONObject("errors")
                                     if (errors.has("email")) {
-                                        // Get the first error message for the email field
                                         msg = errors.getJSONArray("email").getString(0)
                                     }
                                 } else {
-                                    // Fallback if the server sends a generic message
                                     msg = json.optString("message", msg)
                                 }
                             }
@@ -90,8 +114,7 @@ class ForgotPasswordActivity : AppCompatActivity() {
                             msg = "Server Error: ${response.code()}"
                         }
 
-                        // Show the error (e.g., "The selected email is invalid" or "Email not found")
-                        Toast.makeText(this@ForgotPasswordActivity, msg, Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                         binding.etEmail.error = msg
                         binding.etEmail.requestFocus()
                     }
@@ -100,9 +123,14 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     binding.btnSendCode.isEnabled = true
                     binding.btnSendCode.text = "Send Reset Code"
-                    Toast.makeText(this@ForgotPasswordActivity, "Connection Error: Please check your internet.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Connection Error: Please check your internet.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
