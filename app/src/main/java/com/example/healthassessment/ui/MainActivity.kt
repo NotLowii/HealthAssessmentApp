@@ -112,7 +112,9 @@ class MainActivity : BaseActivity() {
 
         // Update Navigation Drawer Header
         val headerView = binding.navView.getHeaderView(0)
-        headerView.findViewById<TextView>(R.id.tvNavUsername)?.text = userName
+
+        // Use a default text if the userName is null, so it doesn't look completely empty for guests
+        headerView.findViewById<TextView>(R.id.tvNavUsername)?.text = userName ?: "Welcome!"
 
         // Settings Icon Logic in Header
         headerView.findViewById<ImageView>(R.id.imgSettingsHeader)?.setOnClickListener {
@@ -182,6 +184,10 @@ class MainActivity : BaseActivity() {
             R.id.nav_settings -> {
                 if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must log in to access Settings.")
                 else startActivity(Intent(this, SettingsActivity::class.java))
+            }
+            // ✅ THE FIX: Added nav_guidance mapping here
+            R.id.nav_guidance -> {
+                startActivity(Intent(this, GuidanceActivity::class.java))
             }
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START)

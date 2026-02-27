@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.healthassessment.databinding.ActivityGuidanceBinding
 
-
 class GuidanceActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGuidanceBinding
 
@@ -20,8 +19,8 @@ class GuidanceActivity : AppCompatActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
 
-        // Open the guidance Facebook page when clicked
-        binding.tvGuidanceFacebook.setOnClickListener {
+        // Open the guidance Facebook page when the entire card is clicked
+        binding.cardFacebook.setOnClickListener {
             val url = "https://www.facebook.com/profile.php?id=100090139669823&mibextid=ZbWKwL"
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             startActivity(intent)
