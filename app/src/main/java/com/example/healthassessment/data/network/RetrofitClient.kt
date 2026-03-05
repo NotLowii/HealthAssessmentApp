@@ -3,7 +3,7 @@ package com.example.healthassessment.data.network
 import android.content.Intent
 import com.example.healthassessment.MyApplication
 import com.example.healthassessment.data.session.SessionManager
-import com.example.healthassessment.ui.LoginActivity
+import com.example.healthassessment.ui.AuthActivity // ✅ FIX: Imported the new AuthActivity
 import com.google.gson.GsonBuilder
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -47,7 +47,8 @@ object RetrofitClient {
             val session = SessionManager(context)
             session.clearAuth()
 
-            val intent = Intent(context, LoginActivity::class.java)
+            // ✅ FIX: Redirects to AuthActivity instead of the deleted LoginActivity
+            val intent = Intent(context, AuthActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             context.startActivity(intent)
         }

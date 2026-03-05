@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 class SettingsActivity : BaseActivity() {
     private lateinit var binding: ActivitySettingsBinding
@@ -79,15 +80,12 @@ class SettingsActivity : BaseActivity() {
 
     // --- PRO MODAL EDIT SYSTEM USING BOTTOM SHEET ---
     private fun showEditProfileModal() {
-        // Upgrade from basic Dialog to BottomSheetDialog
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.dialog_edit_profile, null)
         dialog.setContentView(view)
 
-        // Force resize for keyboard
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
-        // Force expanded state
         val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
         bottomSheet?.let {
             val behavior = BottomSheetBehavior.from(it)
@@ -122,60 +120,89 @@ class SettingsActivity : BaseActivity() {
                 return@setOnClickListener
             }
 
-            dialog.dismiss()
+            // ✅ FIX: Removed dialog.dismiss() from here so the modal stays open!
 
             if (newEmail != originalEmail) {
-                triggerOtpFlow(newEmail, newPhone, pass)
+                // Pass the dialog and the EditText field so we can manipulate them if there's an error
+                triggerOtpFlow(newEmail, newPhone, pass, dialog, etEmail)
             } else {
-                executeProfileUpdate(newEmail, newPhone, pass, null)
+                executeProfileUpdate(newEmail, newPhone, pass, null, dialog, etPhone)
             }
         }
         dialog.show()
     }
 
-    private fun triggerOtpFlow(newEmail: String, newPhone: String, password: String) {
+    private fun triggerOtpFlow(newEmail: String, newPhone: String, password: String, editDialog: BottomSheetDialog, etEmail: EditText) {
         val timeSinceLastRequest = System.currentTimeMillis() - lastOtpRequestTime
         if (timeSinceLastRequest < OTP_COOLDOWN_MS) {
             val secondsLeft = (OTP_COOLDOWN_MS - timeSinceLastRequest) / 1000
             Toast.makeText(this, "Wait ${secondsLeft}s before requesting a new code.", Toast.LENGTH_SHORT).show()
+
+            editDialog.dismiss()
             showOtpDialog(newEmail, newPhone, password)
             return
         }
 
-        binding.btnOpenEditModal.text = "Processing..."
-        binding.btnOpenEditModal.isEnabled = false
+        val btnSave = editDialog.findViewById<Button>(R.id.btnModalSave)
+        btnSave?.text = "Checking Email..."
+        btnSave?.isEnabled = false
 
         CoroutineScope(Dispatchers.Main).launch {
-            val success = sendOtpNetworkCall(newEmail)
-            binding.btnOpenEditModal.text = "Edit Profile Settings"
-            binding.btnOpenEditModal.isEnabled = true
-
-            if (success) {
-                lastOtpRequestTime = System.currentTimeMillis()
-                showOtpDialog(newEmail, newPhone, password)
-            } else {
-                Toast.makeText(this@SettingsActivity, "Failed to send OTP.", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    private suspend fun sendOtpNetworkCall(email: String): Boolean {
-        return try {
             val userId = sessionManager.getUserId()
             val schoolId = dbHelper.getSchoolId(userId) ?: ""
             val token = sessionManager.getToken() ?: ""
 
-            val request = RequestOtpRequest(email = email, phone_number = originalPhone, school_id = schoolId)
-            val response = withContext(Dispatchers.IO) {
-                RetrofitClient.api.requestUpdateOtp("Bearer $token", request)
+            try {
+                val request = RequestOtpRequest(email = newEmail, phone_number = originalPhone, school_id = schoolId)
+                val response = withContext(Dispatchers.IO) {
+                    RetrofitClient.api.requestUpdateOtp("Bearer $token", request)
+                }
+
+                if (response.isSuccessful) {
+                    lastOtpRequestTime = System.currentTimeMillis()
+
+                    // ✅ SUCCESS: Now it is safe to close the Edit Modal
+                    editDialog.dismiss()
+                    showOtpDialog(newEmail, newPhone, password)
+                } else {
+                    // ❌ FAILURE: The modal stays open, and we inject the error directly into the email field!
+                    val errorBody = response.errorBody()?.string()
+                    var errorMessage = "Failed to send OTP."
+
+                    try {
+                        if (errorBody != null) {
+                            val json = JSONObject(errorBody)
+                            if (json.has("errors")) {
+                                val errors = json.getJSONObject("errors")
+                                errorMessage = when {
+                                    errors.has("email") -> errors.getJSONArray("email").getString(0)
+                                    errors.has("phone_number") -> errors.getJSONArray("phone_number").getString(0)
+                                    else -> "Email or Phone already taken"
+                                }
+                            } else {
+                                errorMessage = json.optString("message", errorMessage)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        errorMessage = "Server Error: ${response.code()}"
+                    }
+
+                    // Highlight the specific input field in red
+                    etEmail.error = errorMessage
+                    etEmail.requestFocus()
+                    Toast.makeText(this@SettingsActivity, errorMessage, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@SettingsActivity, "Network error. Please try again.", Toast.LENGTH_SHORT).show()
+            } finally {
+                btnSave?.text = "Save Changes"
+                btnSave?.isEnabled = true
             }
-            response.isSuccessful
-        } catch (e: Exception) { false }
+        }
     }
 
     // --- PRO MODAL OTP VERIFICATION USING BOTTOM SHEET ---
     private fun showOtpDialog(newEmail: String, newPhone: String, password: String) {
-        // Automatically injects your activity_verify_otp XML into a Bottom Sheet!
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.activity_verify_otp, null)
         dialog.setContentView(view)
@@ -195,7 +222,6 @@ class SettingsActivity : BaseActivity() {
         val tvResend = view.findViewById<TextView>(R.id.tvResend)
         val llChangeEmail = view.findViewById<View>(R.id.llChangeEmail)
 
-        // Hide password field logic since it's just verifying profile update
         val tilNewPassword = view.findViewById<View>(R.id.tilNewPassword)
         val etNewPassword = view.findViewById<EditText>(R.id.etNewPassword)
         tilNewPassword?.visibility = View.GONE
@@ -219,12 +245,29 @@ class SettingsActivity : BaseActivity() {
             tvResend.alpha = 0.5f
 
             CoroutineScope(Dispatchers.Main).launch {
-                if (sendOtpNetworkCall(newEmail)) {
-                    lastOtpRequestTime = System.currentTimeMillis()
-                    startOtpTimer(tvTimer, tvResend)
-                } else {
+                val userId = sessionManager.getUserId()
+                val schoolId = dbHelper.getSchoolId(userId) ?: ""
+                val token = sessionManager.getToken() ?: ""
+
+                try {
+                    val request = RequestOtpRequest(email = newEmail, phone_number = originalPhone, school_id = schoolId)
+                    val response = withContext(Dispatchers.IO) {
+                        RetrofitClient.api.requestUpdateOtp("Bearer $token", request)
+                    }
+
+                    if (response.isSuccessful) {
+                        lastOtpRequestTime = System.currentTimeMillis()
+                        startOtpTimer(tvTimer, tvResend)
+                        Toast.makeText(this@SettingsActivity, "New code sent!", Toast.LENGTH_SHORT).show()
+                    } else {
+                        tvResend.isEnabled = true
+                        tvResend.alpha = 1.0f
+                        Toast.makeText(this@SettingsActivity, "Failed to resend code.", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
                     tvResend.isEnabled = true
                     tvResend.alpha = 1.0f
+                    Toast.makeText(this@SettingsActivity, "Network Error", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -232,8 +275,8 @@ class SettingsActivity : BaseActivity() {
         btnVerify.setOnClickListener {
             val otpCode = etOtp.text.toString()
             if (otpCode.length == 6) {
-                dialog.dismiss()
-                executeProfileUpdate(newEmail, newPhone, password, otpCode)
+                // ✅ FIX: Don't close OTP dialog until the server says the code is actually correct
+                executeProfileUpdate(newEmail, newPhone, password, otpCode, dialog, etOtp)
             } else {
                 Toast.makeText(this, "Enter valid 6-digit code", Toast.LENGTH_SHORT).show()
             }
@@ -262,12 +305,14 @@ class SettingsActivity : BaseActivity() {
         }.start()
     }
 
-    private fun executeProfileUpdate(email: String, phone: String, password: String, otp: String?) {
+    private fun executeProfileUpdate(email: String, phone: String, password: String, otp: String?, activeDialog: BottomSheetDialog? = null, etInputErrorTarget: EditText? = null) {
         val userId = sessionManager.getUserId()
         val token = sessionManager.getToken() ?: return
 
-        binding.btnOpenEditModal.text = "Saving..."
-        binding.btnOpenEditModal.isEnabled = false
+        // Target the correct save/verify button based on which modal is currently open
+        val btnSave = activeDialog?.findViewById<Button>(if (otp != null) R.id.btnVerify else R.id.btnModalSave)
+        btnSave?.text = if (otp != null) "Verifying..." else "Saving..."
+        btnSave?.isEnabled = false
 
         CoroutineScope(Dispatchers.Main).launch {
             try {
@@ -290,15 +335,40 @@ class SettingsActivity : BaseActivity() {
 
                     lastOtpRequestTime = 0L
 
+                    // ✅ SUCCESS: Close whichever modal is currently open
+                    activeDialog?.dismiss()
+
                     Toast.makeText(this@SettingsActivity, "Profile Updated!", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this@SettingsActivity, "Update Failed: Invalid OTP", Toast.LENGTH_SHORT).show()
+                    // ❌ FAILURE: Keep modal open and show error directly on the input field
+                    val errorBody = response.errorBody()?.string()
+                    var errorMessage = "Update Failed"
+
+                    try {
+                        if (errorBody != null) {
+                            val json = JSONObject(errorBody)
+                            if (json.has("errors")) {
+                                val errors = json.getJSONObject("errors")
+                                errorMessage = when {
+                                    errors.has("email") -> errors.getJSONArray("email").getString(0)
+                                    errors.has("phone_number") -> errors.getJSONArray("phone_number").getString(0)
+                                    else -> "Invalid Request"
+                                }
+                            } else {
+                                errorMessage = json.optString("message", errorMessage)
+                            }
+                        }
+                    } catch (e: Exception) {}
+
+                    etInputErrorTarget?.error = errorMessage
+                    etInputErrorTarget?.requestFocus()
+                    Toast.makeText(this@SettingsActivity, errorMessage, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@SettingsActivity, "Error connecting to server", Toast.LENGTH_SHORT).show()
             } finally {
-                binding.btnOpenEditModal.text = "Edit Profile Settings"
-                binding.btnOpenEditModal.isEnabled = true
+                btnSave?.text = if (otp != null) "Verify & Save" else "Save Changes"
+                btnSave?.isEnabled = true
             }
         }
     }

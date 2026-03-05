@@ -84,19 +84,77 @@
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:lineSpacingExtra="4dp"
-                        android:layout_marginBottom="8dp"/>
+                        android:layout_marginBottom="16dp"/>
 
-                    <TextView
-                        android:id="@+id/tvExplanation"
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Think about your hobbies, work, or activities you usually enjoy."
-                        android:textColor="#757575"
-                        android:textSize="14sp"
-                        android:textStyle="italic"
-                        android:lineSpacingExtra="2dp"
-                        android:layout_marginBottom="24dp"/>
+                        android:layout_marginBottom="24dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#F8F9FA"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="#E0E0E0">
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <RelativeLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="12dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_alignParentStart="true"
+                                    android:layout_centerVertical="true"
+                                    android:text="💡 Explanation"
+                                    android:textColor="@color/purple_700"
+                                    android:textStyle="bold"
+                                    android:textSize="13sp"
+                                    android:textAllCaps="true"
+                                    android:letterSpacing="0.05"/>
+
+                                <com.google.android.material.card.MaterialCardView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_alignParentEnd="true"
+                                    android:layout_centerVertical="true"
+                                    app:cardCornerRadius="16dp"
+                                    app:cardElevation="0dp"
+                                    app:strokeWidth="1dp"
+                                    app:strokeColor="#D1C4E9"
+                                    app:cardBackgroundColor="#F3E5F5">
+
+                                    <Spinner
+                                        android:id="@+id/spinnerExplanationLang"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:paddingStart="4dp"
+                                        android:backgroundTint="@color/purple_700"
+                                        android:overlapAnchor="false"
+                                        android:dropDownVerticalOffset="36dp"
+                                        android:popupBackground="@android:color/white"
+                                        style="@style/Widget.AppCompat.Spinner" />
+
+                                </com.google.android.material.card.MaterialCardView>
+                            </RelativeLayout>
+
+                            <TextView
+                                android:id="@+id/tvExplanation"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Think about your hobbies, work, or activities you usually enjoy."
+                                android:textColor="#546E7A"
+                                android:textSize="14sp"
+                                android:textStyle="italic"
+                                android:lineSpacingExtra="4dp"/>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
                     <RadioGroup
                         android:id="@+id/rgOptions"
                         android:layout_width="match_parent"

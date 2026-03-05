@@ -1,6 +1,7 @@
 package com.example.healthassessment.ui
 
 import android.app.Dialog
+import android.content.Intent // ✅ FIX: Added Intent import
 import android.os.Bundle
 import android.util.Patterns
 import android.view.LayoutInflater
@@ -85,13 +86,12 @@ class ForgotPasswordActivity : BottomSheetDialogFragment() {
                     if (response.isSuccessful) {
                         Toast.makeText(requireContext(), "Code sent to email!", Toast.LENGTH_SHORT).show()
 
-                        // NEW: Open OTP Modal using Bundle instead of Intent
-                        val otpModal = VerifyOtpActivity()
-                        otpModal.arguments = Bundle().apply {
-                            putString("EMAIL", email)
-                            putBoolean("RESET_MODE", true)
+                        // ✅ FIX: Use Intent instead of Fragment arguments
+                        val intent = Intent(requireContext(), VerifyOtpActivity::class.java).apply {
+                            putExtra("EMAIL", email)
+                            putExtra("RESET_MODE", true)
                         }
-                        otpModal.show(parentFragmentManager, "VerifyOtpModal")
+                        startActivity(intent)
 
                         dismiss() // Closes the forgot password modal automatically
                     } else {

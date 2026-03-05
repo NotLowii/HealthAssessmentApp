@@ -145,12 +145,11 @@ class AuthActivity : AppCompatActivity() {
 
                                 Toast.makeText(this@AuthActivity, msg, Toast.LENGTH_LONG).show()
 
-                                val otpModal = VerifyOtpActivity()
-                                otpModal.arguments = Bundle().apply {
-                                    putString("EMAIL", if (emailFromServer.isNotEmpty()) emailFromServer else loginInput)
-                                    putBoolean("RESET_MODE", false)
+                                val intent = Intent(this@AuthActivity, VerifyOtpActivity::class.java).apply {
+                                    putExtra("EMAIL", if (emailFromServer.isNotEmpty()) emailFromServer else loginInput)
+                                    putExtra("RESET_MODE", false)
                                 }
-                                otpModal.show(supportFragmentManager, "VerifyOtpModal")
+                                startActivity(intent)
 
                             } catch (e: Exception) {
                                 Toast.makeText(this@AuthActivity, "Account not verified.", Toast.LENGTH_LONG).show()
@@ -179,7 +178,6 @@ class AuthActivity : AppCompatActivity() {
 
     private fun setupRegisterLogic() {
 
-        // NEW: Listen for the signal from the Privacy Policy Modal!
         supportFragmentManager.setFragmentResultListener("PRIVACY_REQUEST", this) { _, bundle ->
             val didAgree = bundle.getBoolean("DID_AGREE", false)
             binding.cbPrivacyPolicy.isChecked = didAgree
@@ -190,23 +188,32 @@ class AuthActivity : AppCompatActivity() {
             policyModal.show(supportFragmentManager, "PrivacyPolicyModal")
         }
 
+        // ✅ FIX: Safe text updates with Kotlin null-safety handled
         binding.etRegSchoolId.addTextChangedListener(object : TextWatcher {
             private var searchJob: Job? = null
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
             override fun afterTextChanged(s: Editable?) {
-                val schoolId = s.toString().trim()
-                binding.etRegUsername.setText("")
-                binding.etRegSchoolId.error = null
-                isIdValid = false
+                val schoolId = s?.toString()?.trim() ?: ""
 
                 searchJob?.cancel()
-                if (schoolId.length >= 4) {
-                    searchJob = scope.launch {
-                        delay(800)
-                        checkSchoolId(schoolId)
+
+                if (schoolId.length < 4) {
+                    isIdValid = false
+                    // Null-safe check before updating the UI
+                    if (binding.etRegUsername.text.toString().isNotEmpty()) {
+                        binding.etRegUsername.setText("")
                     }
+                    if (binding.etRegSchoolId.error != null) {
+                        binding.etRegSchoolId.error = null
+                    }
+                    return
+                }
+
+                searchJob = scope.launch {
+                    delay(800)
+                    checkSchoolId(schoolId)
                 }
             }
         })
@@ -258,17 +265,16 @@ class AuthActivity : AppCompatActivity() {
                     if (res.isSuccessful) {
                         Toast.makeText(this@AuthActivity, "Code sent to email!", Toast.LENGTH_LONG).show()
 
-                        val otpModal = VerifyOtpActivity()
-                        otpModal.arguments = Bundle().apply {
-                            putBoolean("IS_REGISTERING", true)
-                            putString("SCHOOL_ID", schoolId)
-                            putString("NAME", name)
-                            putString("EMAIL", email)
-                            putString("PHONE", phone)
-                            putString("PASSWORD", password)
-                            putString("PASSWORD_CONFIRM", confirm)
+                        val intent = Intent(this@AuthActivity, VerifyOtpActivity::class.java).apply {
+                            putExtra("IS_REGISTERING", true)
+                            putExtra("SCHOOL_ID", schoolId)
+                            putExtra("NAME", name)
+                            putExtra("EMAIL", email)
+                            putExtra("PHONE", phone)
+                            putExtra("PASSWORD", password)
+                            putExtra("PASSWORD_CONFIRM", confirm)
                         }
-                        otpModal.show(supportFragmentManager, "VerifyOtpModal")
+                        startActivity(intent)
 
                     } else {
                         val errorBody = res.errorBody()?.string()
@@ -303,6 +309,7 @@ class AuthActivity : AppCompatActivity() {
         }
     }
 
+    // ✅ FIX: Safe UI updates from network call with Kotlin null-safety handled
     private suspend fun checkSchoolId(schoolId: String) {
         try {
             val response = withContext(Dispatchers.IO) {
@@ -311,14 +318,28 @@ class AuthActivity : AppCompatActivity() {
 
             if (response.isSuccessful && response.body() != null) {
                 isIdValid = true
-                binding.etRegUsername.setText(response.body()!!.name)
-                binding.etRegSchoolId.error = null
+                val studentName = response.body()?.name ?: ""
+
+                if (binding.etRegUsername.text.toString() != studentName) {
+                    binding.etRegUsername.setText(studentName)
+                }
+                if (binding.etRegSchoolId.error != null) {
+                    binding.etRegSchoolId.error = null
+                }
             } else {
                 isIdValid = false
-                binding.etRegUsername.setText("")
-                binding.etRegSchoolId.error = if (response.code() == 409) "ID already registered" else "Invalid ID"
+                if (binding.etRegUsername.text.toString().isNotEmpty()) {
+                    binding.etRegUsername.setText("")
+                }
+
+                val errorMsg = if (response.code() == 409) "ID already registered" else "Invalid ID"
+                if (binding.etRegSchoolId.error != errorMsg) {
+                    binding.etRegSchoolId.error = errorMsg
+                }
             }
         } catch (e: Exception) {
+            isIdValid = false
+            // Gracefully ignore network drops so the app doesn't crash
         }
     }
 

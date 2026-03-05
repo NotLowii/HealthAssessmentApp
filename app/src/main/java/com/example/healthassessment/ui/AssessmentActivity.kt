@@ -1,10 +1,20 @@
 package com.example.healthassessment.ui
 
+import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.*
+import androidx.core.content.ContextCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.network.dto.AssessmentSubmitRequest
@@ -12,9 +22,10 @@ import kotlinx.coroutines.*
 
 class AssessmentActivity : BaseActivity() {
 
-    private lateinit var tvAssessmentType: TextView // ✅ Added Assessment Type View
+    private lateinit var tvAssessmentType: TextView
     private lateinit var tvQuestion: TextView
     private lateinit var tvExplanation: TextView
+    private lateinit var spinnerExplanationLang: Spinner
     private lateinit var rgOptions: RadioGroup
     private lateinit var btnPrevious: Button
     private lateinit var btnNext: Button
@@ -25,10 +36,10 @@ class AssessmentActivity : BaseActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private var currentQuestionIndex = 0
+    private var selectedLangIndex = 0 // 0=English, 1=Tagalog, 2=Waray, 3=Bisaya
     private val answers = mutableMapOf<Int, Int>()
 
     private val questions = listOf(
-        // PHQ-9 (Questions 1-9)
         "Little interest or pleasure in doing things.",
         "Feeling down, depressed, or hopeless.",
         "Trouble falling or staying asleep, or sleeping too much.",
@@ -38,8 +49,6 @@ class AssessmentActivity : BaseActivity() {
         "Trouble concentrating on things, such as reading the newspaper or watching television.",
         "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual.",
         "Thoughts that you would be better off dead, or of hurting yourself in some way.",
-
-        // GAD-7 (Questions 10-16)
         "Feeling nervous, anxious, or on edge.",
         "Not being able to stop or control worrying.",
         "Worrying too much about different things.",
@@ -49,29 +58,86 @@ class AssessmentActivity : BaseActivity() {
         "Feeling afraid as if something awful might happen."
     )
 
-    private val explanations = listOf(
-        // PHQ-9 Explanations
-        "Think about your hobbies, work, or activities you usually enjoy.",
-        "This includes feelings of sadness, emptiness, or frequent crying.",
-        "Consider if you are waking up too early, tossing and turning, or sleeping much more than usual.",
-        "Even when you haven't done physically exhausting tasks.",
-        "Noticeable changes in your eating habits or weight without trying.",
-        "Feeling like you are letting others down or experiencing intense feelings of guilt.",
-        "Struggling to focus on simple tasks like reading or following a conversation.",
-        "Physical restlessness or sluggishness that others might have noticed.",
-        "Any thoughts of self-harm or wishing you wouldn't wake up.",
-
-        // GAD-7 Explanations
-        "A general sense of anxiety, panic, or being overwhelmed.",
-        "When your anxious thoughts feel completely out of your control.",
-        "Anxiety about multiple things, big or small, happening in your life.",
-        "Feeling physically tense, having tight muscles, or being unable to unwind.",
-        "A strong urge to move around due to inner nervous energy.",
-        "Having a much shorter temper or getting frustrated easily by small things.",
-        "A persistent sense of doom or expecting the worst-case scenario to happen."
-    )
-
     private val options = listOf("Not at all", "Several days", "More than half the days", "Nearly every day")
+
+    private val explanations = listOf(
+        // 0: English
+        listOf(
+            "Think about the things you normally love doing. Do they still feel fun, or more like a chore?",
+            "This means feeling 'down in the dumps,' hopeless, empty, or crying more than usual.",
+            "Are you tossing and turning, waking up much too early, or wanting to sleep all day?",
+            "Feeling completely drained, heavy, or exhausted, even if you haven't done much today.",
+            "Having zero appetite, or finding yourself eating much more than you normally would.",
+            "Being overly harsh on yourself, feeling like a failure, or feeling like you've let your loved ones down.",
+            "Struggling to focus on simple things like watching a show, reading, or following a conversation.",
+            "Moving so slowly that others notice, or feeling so restless and fidgety that you can't sit still.",
+            "Having thoughts of hurting yourself, or wishing you could just go to sleep and not wake up.",
+            "Feeling 'keyed up,' panicky, or completely overwhelmed by daily life.",
+            "When your worries feel like they are stuck on a loop and you just cant turn them off.",
+            "Stressing over everything—from major life events down to tiny, everyday details.",
+            "Feeling physically tense, having tight muscles, or finding it impossible to just unwind and relax.",
+            "Feeling so jittery, wired, or full of nervous energy that you have to keep moving.",
+            "Having a noticeably shorter fuse, snapping at people, or getting easily frustrated by little things.",
+            "That heavy gut feeling of dread, as if something terrible is just about to happen."
+        ),
+        // 1: Tagalog
+        listOf(
+            "Isipin ang mga bagay na hilig mong gawin. Masaya pa ba itong gawin, o parang pabigat na?",
+            "Ito ay ang pakiramdam na sobrang lungkot, walang pag-asa, walang gana, o mas madalas na pag-iyak kaysa sa normal.",
+            "Nahihirapan ka bang makatulog, masyadong maagang nagigising, o gusto mo na lang matulog buong araw?",
+            "Pakiramdam na sobrang pagod, walang lakas, o latang-lata kahit wala ka namang masyadong ginawa.",
+            "Walang ganang kumain, o kaya naman ay napaparami ang kain kaysa sa nakasanayan.",
+            "Masyadong sinisisi ang sarili, pakiramdam na ikaw ay bigo, o pakiramdam na binigo mo ang iyong mga mahal sa buhay.",
+            "Nahihirapang mag-focus sa mga simpleng bagay tulad ng panonood, pagbabasa, o pakikipag-usap.",
+            "Masyadong mabagal kumilos na napapansin ng iba, o kaya naman ay sobrang likot at hindi mapakali sa isang lugar.",
+            "Pagkakaroon ng isiping saktan ang sarili, o hilingin na sana matulog ka na lang at hindi na magising.",
+            "Pakiramdam na palaging kinakabahan, nagpa-panic, o sobrang nabibigatan sa araw-araw na buhay.",
+            "Kapag pakiramdam mo ay paulit-ulit ang iyong mga pag-aalala at hindi mo ito mapigilan.",
+            "Pagka-stress sa lahat ng bagay—mula sa malalaking problema hanggang sa mga maliliit na detalye araw-araw.",
+            "Nakakaramdam ng paninigas ng katawan o kalamnan, o nahihirapang mag-relax at magpahinga.",
+            "Pakiramdam na sobrang balisa o punong-puno ng kaba kaya kailangan mong palaging gumalaw.",
+            "Madaling magalit, mabilis mainis sa ibang tao, o mairita sa maliliit na bagay.",
+            "Ang mabigat na pakiramdam ng takot, na tila may masamang mangyayari."
+        ),
+        // 2: Waray
+        listOf(
+            "Huna-hunaa an mga butang nga imo naruruyagan buhaton. Nalilipay ka pa ba pagbuhat hini, o sugad na hin pirit na la?",
+            "Ini in pag-abat hin kaguol, waray pag-laum, waray gana, o mas agsob mag-tangis kaysa ha normal.",
+            "Nagkukuri ka ba pagkaturog, nagmamata hin sayo ura-ura, o naruruyag na la pirmi kumaturog bug-os nga adlaw?",
+            "Pag-abat hin duro nga kakapoy o waray kusog bisan waray ka man damo nga ginbuhat yana.",
+            "Waray gana kumaon, o di man ngani sobra nga pangaon kaysa ha imo naandan.",
+            "Duro an imo pagbasol ha imo kalugaringon, pag-abat nga palpak ka, o pag-abat nga ginpakaraot mo an imo pamilya.",
+            "Nagkukuri pag-focus ha mga simple nga butang sugad hin pagkita hin TV, pagbasa, o pag-istorya.",
+            "Pagkiwa hin mahinay nga napapansin han iba, o sugad hin diri mapakali ngan sige la it kiwa.",
+            "May huna-huna nga pasipad-an an imo kalugaringon, o naruruyag nga kumaturog na la ngan di na magmata.",
+            "Pag-abat hin kulba, pag-panic, o duro nga kabido ha panginabuhi.",
+            "Kun an imo mga kabaraka kay paurha-utro ngan diri mo napupugngan.",
+            "Duro nga kabaraka ha ngatanan—tikang ha dagko nga problema ngada ha gudti nga butang.",
+            "Nangangaratol an lawas, nanganghugot an mga unod, o nagkukuri pag-relax.",
+            "Pag-abat hin duro nga kabaraka nga kailangan mo sige pagkiwa.",
+            "Dali masina, nag-iisinap ha iba, o dali la mairita ha magutiay nga butang.",
+            "Mabug-at nga pag-abat hin kahadlok, nga sugad hin mayda maraot nga mahitatabo."
+        ),
+        // 3: Bisaya (Cebuano)
+        listOf(
+            "Huna-hunaa ang mga butang nga kasagaran nimong ganahan buhaton. Lingaw pa ba gihapon buhaton, o murag napugos na lang ka?",
+            "Kini nagpasabot sa pagbati og kaguol, nawad-an og paglaum, haw-ang, o mas kanunay nga paghilak kaysa sa naandan.",
+            "Naglisud ka ba og katulog, sayo ra kaayo momata, o gusto na lang matulog tibuok adlaw?",
+            "Mibati og tumang kakapoy o walay kusog, bisan pa og wala kaayo kay gibuhat karon.",
+            "Walay ganang mokaon, o kaha nagpasobra og kaon kaysa sa imong naandan.",
+            "Sobra nga pagbasol sa imong kaugalingon, mibati nga pakyas, o mibati nga gipakyas nimo ang imong pamilya.",
+            "Naglisud og focus sa mga simpleng butang sama sa pagtan-aw og TV, pagbasa, o pagsunod sa estorya.",
+            "Lihok nga hinay kaayo nga mamatikdan sa uban, o kaha grabe nga pagka-dili mapahimutang nga dili ka makalingkod og tarong.",
+            "Adunay mga huna-huna nga pasipad-an ang kaugalingon, o nanghinaot nga matulog na lang ug dili na momata.",
+            "Mibati og kakulba, panic, o grabe nga kabug-at sa adlaw-adlaw nga kinabuhi.",
+            "Kung ang imong mga kabalaka daw nagbalik-balik ug dili nimo mapugngan.",
+            "Naguol sa tanang butang—gikan sa dagkong panghitabo hangtod sa mga gagmay nga detalye adlaw-adlaw.",
+            "Mibati og pagpanikig sa kalawasan, hugot nga unod, o dili gayud makarelaks.",
+            "Mibati og tumang pagka-balisa nga kinahanglan gyud ka nga maglihok-lihok.",
+            "Dali ra masuko, dali ra mangaway sa uban, o dali ra mairita sa mga gagmayng butang.",
+            "Kanang bug-at nga pagbati sa kahadlok, nga daw adunay daotang mahitabo."
+        )
+    )
 
     @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,9 +149,10 @@ class AssessmentActivity : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        tvAssessmentType = findViewById(R.id.tvAssessmentType) // ✅ Bind the new view
+        tvAssessmentType = findViewById(R.id.tvAssessmentType)
         tvQuestion = findViewById(R.id.tvQuestion)
         tvExplanation = findViewById(R.id.tvExplanation)
+        spinnerExplanationLang = findViewById(R.id.spinnerExplanationLang)
         rgOptions = findViewById(R.id.rgOptions)
         btnPrevious = findViewById(R.id.btnPrevious)
         btnNext = findViewById(R.id.btnNext)
@@ -93,6 +160,7 @@ class AssessmentActivity : BaseActivity() {
         progressBar = findViewById(R.id.progressBar)
         tvQuestionNumber = findViewById(R.id.tvQuestionNumber)
 
+        setupExplanationSpinner()
         showQuestion()
 
         btnPrevious.setOnClickListener {
@@ -117,34 +185,125 @@ class AssessmentActivity : BaseActivity() {
         }
     }
 
-    private fun showQuestion() {
-        val progress = ((currentQuestionIndex + 1) * 100) / questions.size
-        progressBar.progress = progress
+    private fun setupExplanationSpinner() {
+        val languages = arrayOf("English", "Tagalog", "Waray", "Bisaya")
 
-        // Determine if it's PHQ-9 or GAD-7 based on the question index
-        val assessmentType = if (currentQuestionIndex < 9) {
-            "Assessment Type: PHQ-9"
-        } else {
-            "Assessment Type: GAD-7"
+        // ✨ ULTRA-PREMIUM DROPDOWN STYLING ✨
+        val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, languages) {
+
+            // 1. Styles the text when the dropdown is CLOSED
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getView(position, convertView, parent) as TextView
+                view.textSize = 13f
+                view.typeface = Typeface.DEFAULT_BOLD
+                view.setTextColor(ContextCompat.getColor(context, R.color.purple_700))
+                view.gravity = Gravity.CENTER_VERTICAL
+                return view
+            }
+
+            // 2. Styles the items inside the menu when the dropdown is OPEN
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getDropDownView(position, convertView, parent) as TextView
+
+                // Huge, touch-friendly padding
+                view.setPadding(48, 40, 48, 40)
+                view.textSize = 15f
+
+                if (position == spinnerExplanationLang.selectedItemPosition) {
+                    // Highlight the currently selected language
+                    view.setTextColor(ContextCompat.getColor(context, R.color.purple_700))
+                    view.setBackgroundColor(Color.parseColor("#F3E5F5")) // Very soft purple
+                    view.typeface = Typeface.DEFAULT_BOLD
+                } else {
+                    // Standard unselected item
+                    view.setTextColor(Color.parseColor("#424242"))
+                    view.setBackgroundColor(Color.WHITE)
+                    view.typeface = Typeface.DEFAULT
+                }
+                return view
+            }
         }
 
-        // ✅ Inject the text into their respective views
+        spinnerExplanationLang.adapter = adapter
+
+        spinnerExplanationLang.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedLangIndex = position
+                updateExplanationText()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun updateExplanationText() {
+        tvExplanation.text = explanations[selectedLangIndex][currentQuestionIndex]
+    }
+
+    private fun showQuestion() {
+        // ✨ SMOOTH PROGRESS BAR ANIMATION ✨
+        val progress = ((currentQuestionIndex + 1) * 100) / questions.size
+        ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, progress)
+            .setDuration(400)
+            .apply { interpolator = DecelerateInterpolator() }
+            .start()
+
+        val assessmentType = if (currentQuestionIndex < 9) "Assessment Type: PHQ-9" else "Assessment Type: GAD-7"
+
         tvAssessmentType.text = assessmentType
         tvQuestionNumber.text = "QUESTION ${currentQuestionIndex + 1} OF ${questions.size}"
-
         tvQuestion.text = "Q${currentQuestionIndex + 1}: ${questions[currentQuestionIndex]}"
-        tvExplanation.text = explanations[currentQuestionIndex]
+
+        updateExplanationText()
 
         rgOptions.setOnCheckedChangeListener(null)
         rgOptions.removeAllViews()
         rgOptions.clearCheck()
 
+        val purpleColor = ContextCompat.getColor(this, R.color.purple_700)
+        val lightPurple = Color.parseColor("#F3E5F5")
+        val defaultBorder = Color.parseColor("#E0E0E0")
+        val darkText = Color.parseColor("#424242")
+
         options.forEach { option ->
             val radioButton = RadioButton(this).apply {
                 text = option
-                textSize = 16f
-                setPadding(20, 30, 20, 30)
-                layoutParams = RadioGroup.LayoutParams(RadioGroup.LayoutParams.MATCH_PARENT, RadioGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 16 }
+                textSize = 15f
+                gravity = Gravity.CENTER
+
+                buttonDrawable = null
+                setPadding(32, 48, 32, 48)
+
+                val colorStateList = ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf(-android.R.attr.state_checked)),
+                    intArrayOf(purpleColor, darkText)
+                )
+                setTextColor(colorStateList)
+
+                val unselectedShape = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 24f
+                    setColor(Color.WHITE)
+                    setStroke(2, defaultBorder)
+                }
+
+                val selectedShape = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 24f
+                    setColor(lightPurple)
+                    setStroke(4, purpleColor)
+                }
+
+                background = StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_checked), selectedShape)
+                    addState(intArrayOf(-android.R.attr.state_checked), unselectedShape)
+                }
+
+                layoutParams = RadioGroup.LayoutParams(
+                    RadioGroup.LayoutParams.MATCH_PARENT,
+                    RadioGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = 24
+                }
             }
             rgOptions.addView(radioButton)
         }
@@ -154,6 +313,16 @@ class AssessmentActivity : BaseActivity() {
             (rgOptions.getChildAt(savedIndex) as? RadioButton)?.isChecked = true
             isAnswered = true
         }
+
+        // ✨ SLIDE-UP ANIMATION FOR OPTIONS ✨
+        rgOptions.alpha = 0f
+        rgOptions.translationY = 40f
+        rgOptions.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(400)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
 
         btnPrevious.isEnabled = currentQuestionIndex > 0
         val isLastQuestion = currentQuestionIndex == questions.size - 1
@@ -207,7 +376,9 @@ class AssessmentActivity : BaseActivity() {
         val token = sessionManager.getToken()
         if (token.isNullOrEmpty()) {
             Toast.makeText(this, "Please login again.", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, LoginActivity::class.java))
+            val intent = Intent(this, AuthActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            startActivity(intent)
             finish()
             return
         }

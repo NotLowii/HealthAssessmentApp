@@ -8,8 +8,8 @@ data class CheckIdRequest(
 )
 
 data class CheckIdResponse(
-    val status: String,
-    val name: String
+    val status: String?,
+    val name: String? // ✅ FIX: Made nullable to prevent NullPointerException crashes
 )
 
 // ✅ Request OTP Only (Step 1 of Registration)
@@ -56,7 +56,6 @@ data class AuthResponse(
     val user: UserDto
 )
 
-// ✅ FIXED: SettingsActivity expects 'email' and 'otp' to be here if email changes
 data class UpdateProfileRequest(
     val user_id: Long,
     val name: String,

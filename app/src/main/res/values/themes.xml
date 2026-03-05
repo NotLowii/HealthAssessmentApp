@@ -14,4 +14,12 @@
         <item name="android:textAlignment">center</item>
         <item name="android:gravity">center</item>
     </style>
+
+    <style name="Material3.MaterialAlertDialog.Rounded" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.App.Card.Rounded</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.App.Card.Rounded" parent="">
+        <item name="cornerSize">28dp</item>
+    </style>
 </resources>

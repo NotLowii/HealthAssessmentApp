@@ -24,9 +24,7 @@ class ResultActivity : AppCompatActivity() {
 
         // Bind UI Elements
         val tvPhq9Score = findViewById<TextView>(R.id.tvPhq9Score)
-        val tvPhq9Label = findViewById<TextView>(R.id.tvPhq9Label)
         val tvGad7Score = findViewById<TextView>(R.id.tvGad7Score)
-        val tvGad7Label = findViewById<TextView>(R.id.tvGad7Label)
         val tvOverallSeverity = findViewById<TextView>(R.id.tvOverallSeverity)
         val tvComfortMessage = findViewById<TextView>(R.id.tvComfortMessage)
 
@@ -59,10 +57,8 @@ class ResultActivity : AppCompatActivity() {
 
         // Apply Scores and Labels to UI
         tvPhq9Score.text = phq9Score.toString()
-        tvPhq9Label.text = phq9Interpretation
 
         tvGad7Score.text = gad7Score.toString()
-        tvGad7Label.text = gad7Interpretation
 
         tvOverallSeverity.text = severity.uppercase()
 
@@ -119,6 +115,7 @@ class ResultActivity : AppCompatActivity() {
 
     // Capture the hardware back button
     override fun onBackPressed() {
+        super.onBackPressed()
         goToDashboard()
     }
 }
