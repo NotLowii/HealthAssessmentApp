@@ -1,7 +1,9 @@
 package com.example.healthassessment.ui
 
 import android.app.Dialog
-import android.content.Intent // ✅ FIX: Added Intent import
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Patterns
 import android.view.LayoutInflater
@@ -49,10 +51,22 @@ class ForgotPasswordActivity : BottomSheetDialogFragment() {
         return binding.root
     }
 
+    private fun isNetworkAvailable(): Boolean {
+        val connectivityManager = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         binding.btnSendCode.setOnClickListener {
+            if (!isNetworkAvailable()) {
+                Toast.makeText(requireContext(), "No internet connection. Please check your network.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val email = binding.etEmail.text.toString().trim()
 
             if (email.isEmpty()) {
@@ -86,14 +100,16 @@ class ForgotPasswordActivity : BottomSheetDialogFragment() {
                     if (response.isSuccessful) {
                         Toast.makeText(requireContext(), "Code sent to email!", Toast.LENGTH_SHORT).show()
 
-                        // ✅ FIX: Use Intent instead of Fragment arguments
-                        val intent = Intent(requireContext(), VerifyOtpActivity::class.java).apply {
-                            putExtra("EMAIL", email)
-                            putExtra("RESET_MODE", true)
+                        // ✅ FIX: Use Bundle and show() to trigger the VerifyOtp modal fragment
+                        val verifyModal = VerifyOtpActivity().apply {
+                            arguments = Bundle().apply {
+                                putString("EMAIL", email)
+                                putBoolean("RESET_MODE", true)
+                            }
                         }
-                        startActivity(intent)
+                        verifyModal.show(parentFragmentManager, "VerifyOtpModal")
 
-                        dismiss() // Closes the forgot password modal automatically
+                        dismiss()
                     } else {
                         val errorBody = response.errorBody()?.string()
                         var msg = "Failed to send reset code"

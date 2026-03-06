@@ -50,6 +50,7 @@
                         android:layout_marginBottom="20dp"/>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegSchoolId"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="School ID"
@@ -63,6 +64,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegUsername"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Full Name (Auto-filled)"
@@ -79,6 +81,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Email Address"
@@ -92,6 +95,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegPhone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Phone Number"
@@ -106,10 +110,12 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Password"
                         app:endIconMode="password_toggle"
+                        app:errorIconDrawable="@null"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_marginBottom="8dp">
                         <com.google.android.material.textfield.TextInputEditText
@@ -120,10 +126,12 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRegConfirm"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Confirm Password"
                         app:endIconMode="password_toggle"
+                        app:errorIconDrawable="@null"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_marginBottom="16dp">
                         <com.google.android.material.textfield.TextInputEditText
@@ -190,6 +198,7 @@
                         android:textStyle="bold" />
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilLoginUsername"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Student ID / Email"
@@ -203,10 +212,12 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilLoginPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Password"
                         app:endIconMode="password_toggle"
+                        app:errorIconDrawable="@null"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_marginBottom="8dp">
                         <com.google.android.material.textfield.TextInputEditText

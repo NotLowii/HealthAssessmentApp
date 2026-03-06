@@ -11,7 +11,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="24dp"
+        android:background="#FFFFFF">
 
         <View
             android:layout_width="40dp"
@@ -89,6 +90,7 @@
             android:layout_height="wrap_content"
             android:hint="Enter New Password"
             app:endIconMode="password_toggle"
+            app:errorIconDrawable="@null"
             android:visibility="gone"
             android:layout_marginBottom="16dp">
 

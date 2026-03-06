@@ -1,11 +1,17 @@
 package com.example.healthassessment.ui
 
+import android.app.Dialog
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
@@ -15,16 +21,18 @@ import com.example.healthassessment.data.network.dto.RegisterRequest
 import com.example.healthassessment.data.network.dto.RequestOtpRequest
 import com.example.healthassessment.data.session.SessionManager
 import com.example.healthassessment.databinding.ActivityVerifyOtpBinding
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.*
 import java.util.concurrent.TimeUnit
 
-// ✅ FIX 1: Changed from BottomSheetDialogFragment to AppCompatActivity
-class VerifyOtpActivity : AppCompatActivity() {
+class VerifyOtpActivity : BottomSheetDialogFragment() {
 
-    private lateinit var binding: ActivityVerifyOtpBinding
+    private var _binding: ActivityVerifyOtpBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var session: SessionManager
-
-    // ✅ FIX 2: Added proper CoroutineScope management to prevent memory leaks
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private var email: String = ""
@@ -39,35 +47,53 @@ class VerifyOtpActivity : AppCompatActivity() {
     private var countDownTimer: CountDownTimer? = null
     private var currentCooldownMs: Long = 60000L
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
 
-        // ✅ FIX 3: Standard Activity Binding
-        binding = ActivityVerifyOtpBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
-        session = SessionManager(this)
+        dialog.setOnShowListener {
+            val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let {
+                val behavior = BottomSheetBehavior.from(it)
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior.skipCollapsed = true
+            }
+        }
+        return dialog
+    }
 
-        // ✅ FIX 4: Retrieve data from intent instead of fragment arguments
-        email = intent.getStringExtra("EMAIL") ?: ""
-        isResetMode = intent.getBooleanExtra("RESET_MODE", false)
-        isRegistering = intent.getBooleanExtra("IS_REGISTERING", false)
-        schoolId = intent.getStringExtra("SCHOOL_ID") ?: ""
-        name = intent.getStringExtra("NAME") ?: ""
-        phone = intent.getStringExtra("PHONE") ?: ""
-        password = intent.getStringExtra("PASSWORD") ?: ""
-        confirmPassword = intent.getStringExtra("PASSWORD_CONFIRM") ?: ""
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityVerifyOtpBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        session = SessionManager(requireContext())
+
+        // Retrieve data from arguments (Bundle) instead of Intent
+        email = arguments?.getString("EMAIL") ?: ""
+        isResetMode = arguments?.getBoolean("RESET_MODE") ?: false
+        isRegistering = arguments?.getBoolean("IS_REGISTERING") ?: false
+        schoolId = arguments?.getString("SCHOOL_ID") ?: ""
+        name = arguments?.getString("NAME") ?: ""
+        phone = arguments?.getString("PHONE") ?: ""
+        password = arguments?.getString("PASSWORD") ?: ""
+        confirmPassword = arguments?.getString("PASSWORD_CONFIRM") ?: ""
 
         binding.tvEmailDisplay.text = "Code sent to: $email"
 
-        // CHANGE EMAIL LOGIC
         binding.tvChangeEmail.setOnClickListener {
-            finish() // ✅ FIX 5: Use finish() instead of dismiss() to close the Activity
+            dismiss() // Close the modal
         }
 
         startTimer()
 
-        // UI Adjustments for Reset Mode
         if (isResetMode) {
             binding.tilNewPassword.visibility = View.VISIBLE
             binding.tvTitle.text = "Reset Password"
@@ -77,19 +103,29 @@ class VerifyOtpActivity : AppCompatActivity() {
         }
 
         binding.btnVerify.setOnClickListener {
+            if (!isNetworkAvailable()) {
+                Toast.makeText(requireContext(), "No internet connection.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Clear previous errors
+            binding.tilNewPassword.isErrorEnabled = false
+
             val otp = binding.etOtp.text.toString().trim()
             if (otp.length < 6) {
-                Toast.makeText(this, "Enter valid 6-digit code", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Enter valid 6-digit code", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (isResetMode) {
                 val newPass = binding.etNewPassword.text.toString()
-                if (newPass.length < 6) {
-                    Toast.makeText(this, "Password too short", Toast.LENGTH_SHORT).show()
-                } else {
-                    resetPassword(otp, newPass)
+                if (!isPasswordStrong(newPass)) {
+                    // ✅ FIX: Setting the error on the outer wrapper (tilNewPassword) so it appears below the input nicely.
+                    binding.tilNewPassword.error = "Must be at least 8 chars, 1 number, and 1 uppercase letter"
+                    Toast.makeText(requireContext(), "Please choose a stronger password", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
                 }
+                resetPassword(otp, newPass)
             } else if (isRegistering) {
                 completeRegistration(otp)
             } else {
@@ -98,13 +134,28 @@ class VerifyOtpActivity : AppCompatActivity() {
         }
 
         binding.tvResend.setOnClickListener {
+            if (!isNetworkAvailable()) {
+                Toast.makeText(requireContext(), "No internet connection.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             resendCode()
         }
     }
 
+    private fun isNetworkAvailable(): Boolean {
+        val connectivityManager = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun isPasswordStrong(password: String): Boolean {
+        return password.length >= 8 && password.any { it.isUpperCase() } && password.any { it.isDigit() }
+    }
+
     private fun startTimer() {
         binding.tvResend.isEnabled = false
-        binding.tvResend.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+        binding.tvResend.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.darker_gray))
 
         countDownTimer?.cancel()
         countDownTimer = object : CountDownTimer(currentCooldownMs, 1000) {
@@ -120,14 +171,14 @@ class VerifyOtpActivity : AppCompatActivity() {
             override fun onFinish() {
                 binding.tvTimer.text = "Didn't receive the code?"
                 binding.tvResend.isEnabled = true
-                binding.tvResend.setTextColor(ContextCompat.getColor(this@VerifyOtpActivity, R.color.purple_700))
+                binding.tvResend.setTextColor(ContextCompat.getColor(requireContext(), R.color.purple_700))
             }
         }.start()
     }
 
     private fun resendCode() {
         binding.tvResend.isEnabled = false
-        Toast.makeText(this, "Requesting new code...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), "Requesting new code...", Toast.LENGTH_SHORT).show()
 
         scope.launch {
             try {
@@ -142,17 +193,17 @@ class VerifyOtpActivity : AppCompatActivity() {
                 }
 
                 if (response.isSuccessful) {
-                    Toast.makeText(this@VerifyOtpActivity, "New code sent!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "New code sent!", Toast.LENGTH_SHORT).show()
                     currentCooldownMs += 60000L
                     binding.btnVerify.isEnabled = true
                     binding.btnVerify.alpha = 1.0f
                     startTimer()
                 } else {
-                    Toast.makeText(this@VerifyOtpActivity, "Failed to resend code.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Failed to resend code.", Toast.LENGTH_SHORT).show()
                     binding.tvResend.isEnabled = true
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@VerifyOtpActivity, "Network error.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Network error.", Toast.LENGTH_SHORT).show()
                 binding.tvResend.isEnabled = true
             }
         }
@@ -179,23 +230,41 @@ class VerifyOtpActivity : AppCompatActivity() {
                     session.saveUserId(body.user.id)
                     session.saveUserDetails(body.user.name, body.user.email)
 
-                    val db = DatabaseHelper(this@VerifyOtpActivity)
+                    val db = DatabaseHelper(requireContext())
                     val userObj = User(id = body.user.id, schoolId = body.user.school_id ?: "N/A", username = body.user.name, password = password, email = body.user.email, phone = body.user.phone_number ?: "")
                     db.addUser(userObj)
 
-                    Toast.makeText(this@VerifyOtpActivity, "Account Created & Verified!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Account Created & Verified!", Toast.LENGTH_SHORT).show()
 
-                    val intent = Intent(this@VerifyOtpActivity, MainActivity::class.java)
+                    val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
-                    finish()
+                    requireActivity().finish()
                 } else {
-                    Toast.makeText(this@VerifyOtpActivity, "Invalid Code or Expired", Toast.LENGTH_LONG).show()
+                    val errorBody = response.errorBody()?.string()
+                    var errorMessage = "Registration Failed"
+
+                    try {
+                        if (errorBody != null) {
+                            val json = org.json.JSONObject(errorBody)
+                            errorMessage = json.optString("message", errorMessage)
+
+                            if (json.has("errors")) {
+                                val errors = json.getJSONObject("errors")
+                                val firstKey = errors.keys().next()
+                                errorMessage = errors.getJSONArray(firstKey).getString(0)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        errorMessage = "Server Error: ${response.code()}"
+                    }
+
+                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 binding.btnVerify.isEnabled = true
                 binding.btnVerify.text = "Verify"
-                Toast.makeText(this@VerifyOtpActivity, "Connection Error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Connection Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -219,23 +288,23 @@ class VerifyOtpActivity : AppCompatActivity() {
                     session.saveUserId(body.user.id)
                     session.saveUserDetails(body.user.name, body.user.email)
 
-                    val db = DatabaseHelper(this@VerifyOtpActivity)
+                    val db = DatabaseHelper(requireContext())
                     val userObj = User(id = body.user.id, schoolId = body.user.school_id ?: "N/A", username = body.user.name, password = "", email = body.user.email, phone = body.user.phone_number ?: "")
                     db.addUser(userObj)
 
-                    Toast.makeText(this@VerifyOtpActivity, "Verified! Welcome ${body.user.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Verified! Welcome ${body.user.name}", Toast.LENGTH_SHORT).show()
 
-                    val intent = Intent(this@VerifyOtpActivity, MainActivity::class.java)
+                    val intent = Intent(requireContext(), MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
-                    finish()
+                    requireActivity().finish()
                 } else {
-                    Toast.makeText(this@VerifyOtpActivity, "Invalid Code", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Invalid Code", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 binding.btnVerify.isEnabled = true
                 binding.btnVerify.text = "Verify"
-                Toast.makeText(this@VerifyOtpActivity, "Connection Error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Connection Error", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -254,22 +323,23 @@ class VerifyOtpActivity : AppCompatActivity() {
                 binding.btnVerify.text = "Reset Password"
 
                 if (response.isSuccessful) {
-                    Toast.makeText(this@VerifyOtpActivity, "Password Changed Successfully!", Toast.LENGTH_LONG).show()
-                    finish()
+                    Toast.makeText(requireContext(), "Password Changed Successfully!", Toast.LENGTH_LONG).show()
+                    dismiss()
                 } else {
-                    Toast.makeText(this@VerifyOtpActivity, "Reset Failed", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Reset Failed", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 binding.btnVerify.isEnabled = true
                 binding.btnVerify.text = "Reset Password"
-                Toast.makeText(this@VerifyOtpActivity, "Connection Error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Connection Error", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onDestroyView() {
+        super.onDestroyView()
         countDownTimer?.cancel()
-        scope.cancel() // Clean up coroutines
+        scope.cancel()
+        _binding = null
     }
 }

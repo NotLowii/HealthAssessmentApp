@@ -1,7 +1,10 @@
 package com.example.healthassessment.ui
 
 import android.animation.ObjectAnimator
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -40,6 +43,18 @@ class AuthActivity : AppCompatActivity() {
 
         setupLoginLogic()
         setupRegisterLogic()
+    }
+
+    private fun isNetworkAvailable(): Boolean {
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    private fun isPasswordStrong(password: String): Boolean {
+        // Minimum 8 characters, at least 1 uppercase letter, at least 1 number
+        return password.length >= 8 && password.any { it.isUpperCase() } && password.any { it.isDigit() }
     }
 
     private fun toggleState() {
@@ -92,6 +107,11 @@ class AuthActivity : AppCompatActivity() {
         }
 
         binding.btnLogin.setOnClickListener {
+            if (!isNetworkAvailable()) {
+                Toast.makeText(this, "No internet connection. Please check your network.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val loginInput = binding.etLoginUsername.text.toString().trim()
             val password = binding.etLoginPassword.text.toString()
 
@@ -145,11 +165,13 @@ class AuthActivity : AppCompatActivity() {
 
                                 Toast.makeText(this@AuthActivity, msg, Toast.LENGTH_LONG).show()
 
-                                val intent = Intent(this@AuthActivity, VerifyOtpActivity::class.java).apply {
-                                    putExtra("EMAIL", if (emailFromServer.isNotEmpty()) emailFromServer else loginInput)
-                                    putExtra("RESET_MODE", false)
+                                val verifyModal = VerifyOtpActivity().apply {
+                                    arguments = Bundle().apply {
+                                        putString("EMAIL", if (emailFromServer.isNotEmpty()) emailFromServer else loginInput)
+                                        putBoolean("RESET_MODE", false)
+                                    }
                                 }
-                                startActivity(intent)
+                                verifyModal.show(supportFragmentManager, "VerifyOtpModal")
 
                             } catch (e: Exception) {
                                 Toast.makeText(this@AuthActivity, "Account not verified.", Toast.LENGTH_LONG).show()
@@ -188,7 +210,6 @@ class AuthActivity : AppCompatActivity() {
             policyModal.show(supportFragmentManager, "PrivacyPolicyModal")
         }
 
-        // ✅ FIX: Safe text updates with Kotlin null-safety handled
         binding.etRegSchoolId.addTextChangedListener(object : TextWatcher {
             private var searchJob: Job? = null
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -201,13 +222,20 @@ class AuthActivity : AppCompatActivity() {
 
                 if (schoolId.length < 4) {
                     isIdValid = false
-                    // Null-safe check before updating the UI
                     if (binding.etRegUsername.text.toString().isNotEmpty()) {
                         binding.etRegUsername.setText("")
                     }
-                    if (binding.etRegSchoolId.error != null) {
-                        binding.etRegSchoolId.error = null
+                    if (binding.tilRegSchoolId.error != null) {
+                        binding.tilRegSchoolId.error = null
+                        binding.tilRegSchoolId.isErrorEnabled = false
                     }
+                    return
+                }
+
+                // ✅ FIX: Now explicitly shows a UI error instead of failing silently
+                if (!isNetworkAvailable()) {
+                    isIdValid = false
+                    binding.tilRegSchoolId.error = "No internet connection"
                     return
                 }
 
@@ -219,6 +247,15 @@ class AuthActivity : AppCompatActivity() {
         })
 
         binding.btnRegister.setOnClickListener {
+            if (!isNetworkAvailable()) {
+                Toast.makeText(this, "No internet connection. Please check your network.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // Clear previous errors
+            binding.tilRegPhone.isErrorEnabled = false
+            binding.tilRegPassword.isErrorEnabled = false
+
             val name = binding.etRegUsername.text?.toString()?.trim().orEmpty()
             val email = binding.etRegEmail.text?.toString()?.trim().orEmpty()
             val phone = binding.etRegPhone.text?.toString()?.trim().orEmpty()
@@ -237,7 +274,13 @@ class AuthActivity : AppCompatActivity() {
             }
 
             if (!phone.matches("^09\\d{9}$".toRegex())) {
-                binding.etRegPhone.error = "Must be 09XXXXXXXXX (11 digits)"
+                binding.tilRegPhone.error = "Must be 09XXXXXXXXX (11 digits)"
+                return@setOnClickListener
+            }
+
+            if (!isPasswordStrong(password)) {
+                binding.tilRegPassword.error = "Must be at least 8 chars, 1 number, and 1 uppercase letter"
+                Toast.makeText(this, "Please choose a stronger password", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
 
@@ -265,16 +308,18 @@ class AuthActivity : AppCompatActivity() {
                     if (res.isSuccessful) {
                         Toast.makeText(this@AuthActivity, "Code sent to email!", Toast.LENGTH_LONG).show()
 
-                        val intent = Intent(this@AuthActivity, VerifyOtpActivity::class.java).apply {
-                            putExtra("IS_REGISTERING", true)
-                            putExtra("SCHOOL_ID", schoolId)
-                            putExtra("NAME", name)
-                            putExtra("EMAIL", email)
-                            putExtra("PHONE", phone)
-                            putExtra("PASSWORD", password)
-                            putExtra("PASSWORD_CONFIRM", confirm)
+                        val verifyModal = VerifyOtpActivity().apply {
+                            arguments = Bundle().apply {
+                                putBoolean("IS_REGISTERING", true)
+                                putString("SCHOOL_ID", schoolId)
+                                putString("NAME", name)
+                                putString("EMAIL", email)
+                                putString("PHONE", phone)
+                                putString("PASSWORD", password)
+                                putString("PASSWORD_CONFIRM", confirm)
+                            }
                         }
-                        startActivity(intent)
+                        verifyModal.show(supportFragmentManager, "VerifyOtpModal")
 
                     } else {
                         val errorBody = res.errorBody()?.string()
@@ -309,7 +354,6 @@ class AuthActivity : AppCompatActivity() {
         }
     }
 
-    // ✅ FIX: Safe UI updates from network call with Kotlin null-safety handled
     private suspend fun checkSchoolId(schoolId: String) {
         try {
             val response = withContext(Dispatchers.IO) {
@@ -323,8 +367,9 @@ class AuthActivity : AppCompatActivity() {
                 if (binding.etRegUsername.text.toString() != studentName) {
                     binding.etRegUsername.setText(studentName)
                 }
-                if (binding.etRegSchoolId.error != null) {
-                    binding.etRegSchoolId.error = null
+                if (binding.tilRegSchoolId.error != null) {
+                    binding.tilRegSchoolId.error = null
+                    binding.tilRegSchoolId.isErrorEnabled = false
                 }
             } else {
                 isIdValid = false
@@ -333,13 +378,18 @@ class AuthActivity : AppCompatActivity() {
                 }
 
                 val errorMsg = if (response.code() == 409) "ID already registered" else "Invalid ID"
-                if (binding.etRegSchoolId.error != errorMsg) {
-                    binding.etRegSchoolId.error = errorMsg
+                if (binding.tilRegSchoolId.error != errorMsg) {
+                    binding.tilRegSchoolId.error = errorMsg
                 }
             }
         } catch (e: Exception) {
             isIdValid = false
-            // Gracefully ignore network drops so the app doesn't crash
+
+            if (!isNetworkAvailable()) {
+                binding.tilRegSchoolId.error = "No internet connection"
+            } else {
+                binding.tilRegSchoolId.error = "Unable to verify ID"
+            }
         }
     }
 
