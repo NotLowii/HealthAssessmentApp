@@ -11,7 +11,8 @@ import java.util.*
 
 class HistoryAdapter(
     private val items: List<AssessmentHistoryItem>,
-    private val onClick: (AssessmentHistoryItem) -> Unit
+    private val onClick: (AssessmentHistoryItem) -> Unit,
+    private val onDeleteClick: (AssessmentHistoryItem) -> Unit // ✅ Added Delete Listener
 ) : RecyclerView.Adapter<HistoryAdapter.HistoryViewHolder>() {
 
     inner class HistoryViewHolder(val binding: ItemHistoryBinding) : RecyclerView.ViewHolder(binding.root)
@@ -26,7 +27,10 @@ class HistoryAdapter(
 
         // Date Parsing
         val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-        val outputFormat = SimpleDateFormat("MMM dd, yyyy", Locale.US)
+        inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+
+        val outputFormat = SimpleDateFormat("MMM dd, yyyy • h:mm a", Locale.US)
+        outputFormat.timeZone = TimeZone.getDefault()
         var formattedDate = item.created_at
         try {
             if (item.created_at.isNotEmpty()) {
@@ -45,10 +49,16 @@ class HistoryAdapter(
             else -> Color.parseColor("#388E3C")
         }
         holder.binding.tvSeverity.setTextColor(color)
-        holder.binding.viewStatusIndicator?.setBackgroundColor(color)
+        holder.binding.viewStatusIndicator.setBackgroundColor(color)
 
+        // ✅ Button Click Listeners
+        holder.binding.btnDeleteRecord.setOnClickListener { onDeleteClick(item) }
         holder.itemView.setOnClickListener { onClick(item) }
     }
 
     override fun getItemCount() = items.size
+
+    fun getItemAt(position: Int): AssessmentHistoryItem {
+        return items[position]
+    }
 }

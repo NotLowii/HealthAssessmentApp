@@ -22,4 +22,20 @@
     <style name="ShapeAppearanceOverlay.App.Card.Rounded" parent="">
         <item name="cornerSize">28dp</item>
     </style>
+
+
+    <style name="CircleImage">
+        <item name="cornerSize">50%</item>
+    </style>
+
+
+    <style name="NavPillShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="NavTypography" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

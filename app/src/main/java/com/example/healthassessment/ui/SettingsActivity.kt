@@ -1,8 +1,13 @@
 package com.example.healthassessment.ui
 
+import android.app.Dialog
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -53,6 +58,10 @@ class SettingsActivity : BaseActivity() {
         binding.btnOpenEditModal.setOnClickListener {
             showEditProfileModal()
         }
+
+        binding.btnDeleteAccount.setOnClickListener {
+            showDeleteAccountModal()
+        }
     }
 
     private fun loadUserData() {
@@ -76,6 +85,28 @@ class SettingsActivity : BaseActivity() {
         binding.switchNotification.setOnCheckedChangeListener { _, isChecked ->
             sessionManager.prefs.edit().putBoolean("NOTIFICATIONS_ENABLED", isChecked).apply()
         }
+    }
+
+    // ✅ NEW: Redesigned Delete Account Modal
+    private fun showDeleteAccountModal() {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_delete_confirmation)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        dialog.findViewById<TextView>(R.id.tvDialogTitle).text = "Delete Account"
+        dialog.findViewById<TextView>(R.id.tvDialogMessage).text = "Are you sure you want to permanently delete your account? This will erase your data and cannot be undone."
+
+        dialog.findViewById<MaterialButton>(R.id.btnCancel).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.findViewById<MaterialButton>(R.id.btnConfirmDelete).setOnClickListener {
+            dialog.dismiss()
+            deleteUserAccount()
+        }
+
+        dialog.show()
     }
 
     // --- PRO MODAL EDIT SYSTEM USING BOTTOM SHEET ---
@@ -120,10 +151,7 @@ class SettingsActivity : BaseActivity() {
                 return@setOnClickListener
             }
 
-            // ✅ FIX: Removed dialog.dismiss() from here so the modal stays open!
-
             if (newEmail != originalEmail) {
-                // Pass the dialog and the EditText field so we can manipulate them if there's an error
                 triggerOtpFlow(newEmail, newPhone, pass, dialog, etEmail)
             } else {
                 executeProfileUpdate(newEmail, newPhone, pass, null, dialog, etPhone)
@@ -160,12 +188,9 @@ class SettingsActivity : BaseActivity() {
 
                 if (response.isSuccessful) {
                     lastOtpRequestTime = System.currentTimeMillis()
-
-                    // ✅ SUCCESS: Now it is safe to close the Edit Modal
                     editDialog.dismiss()
                     showOtpDialog(newEmail, newPhone, password)
                 } else {
-                    // ❌ FAILURE: The modal stays open, and we inject the error directly into the email field!
                     val errorBody = response.errorBody()?.string()
                     var errorMessage = "Failed to send OTP."
 
@@ -187,7 +212,6 @@ class SettingsActivity : BaseActivity() {
                         errorMessage = "Server Error: ${response.code()}"
                     }
 
-                    // Highlight the specific input field in red
                     etEmail.error = errorMessage
                     etEmail.requestFocus()
                     Toast.makeText(this@SettingsActivity, errorMessage, Toast.LENGTH_LONG).show()
@@ -201,7 +225,6 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    // --- PRO MODAL OTP VERIFICATION USING BOTTOM SHEET ---
     private fun showOtpDialog(newEmail: String, newPhone: String, password: String) {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.activity_verify_otp, null)
@@ -275,7 +298,6 @@ class SettingsActivity : BaseActivity() {
         btnVerify.setOnClickListener {
             val otpCode = etOtp.text.toString()
             if (otpCode.length == 6) {
-                // ✅ FIX: Don't close OTP dialog until the server says the code is actually correct
                 executeProfileUpdate(newEmail, newPhone, password, otpCode, dialog, etOtp)
             } else {
                 Toast.makeText(this, "Enter valid 6-digit code", Toast.LENGTH_SHORT).show()
@@ -309,7 +331,6 @@ class SettingsActivity : BaseActivity() {
         val userId = sessionManager.getUserId()
         val token = sessionManager.getToken() ?: return
 
-        // Target the correct save/verify button based on which modal is currently open
         val btnSave = activeDialog?.findViewById<Button>(if (otp != null) R.id.btnVerify else R.id.btnModalSave)
         btnSave?.text = if (otp != null) "Verifying..." else "Saving..."
         btnSave?.isEnabled = false
@@ -334,13 +355,10 @@ class SettingsActivity : BaseActivity() {
                     loadUserData()
 
                     lastOtpRequestTime = 0L
-
-                    // ✅ SUCCESS: Close whichever modal is currently open
                     activeDialog?.dismiss()
 
                     Toast.makeText(this@SettingsActivity, "Profile Updated!", Toast.LENGTH_SHORT).show()
                 } else {
-                    // ❌ FAILURE: Keep modal open and show error directly on the input field
                     val errorBody = response.errorBody()?.string()
                     var errorMessage = "Update Failed"
 
@@ -369,6 +387,35 @@ class SettingsActivity : BaseActivity() {
             } finally {
                 btnSave?.text = if (otp != null) "Verify & Save" else "Save Changes"
                 btnSave?.isEnabled = true
+            }
+        }
+    }
+
+    private fun deleteUserAccount() {
+        val token = sessionManager.getToken() ?: return
+
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    RetrofitClient.api.deleteAccount("Bearer $token")
+                }
+
+                if (response.isSuccessful) {
+                    Toast.makeText(this@SettingsActivity, "Account deleted successfully", Toast.LENGTH_LONG).show()
+
+                    // Clear local session & DB and boot to login
+                    sessionManager.clearSession()
+                    dbHelper.clearDatabase()
+
+                    val intent = Intent(this@SettingsActivity, AuthActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                    finish()
+                } else {
+                    Toast.makeText(this@SettingsActivity, "Failed to delete account", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@SettingsActivity, "Network Error", Toast.LENGTH_SHORT).show()
             }
         }
     }

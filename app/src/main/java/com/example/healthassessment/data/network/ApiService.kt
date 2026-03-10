@@ -46,7 +46,7 @@ interface ApiService {
         @Body request: UpdateProfileRequest
     ): Response<UserResponse>
 
-    // ✅ This is now using the correct DTO from the top import!
+
     @GET("api/assessments/{id}")
     suspend fun getAssessmentDetails(
         @Header("Authorization") token: String,
@@ -79,4 +79,24 @@ interface ApiService {
 
     @POST("api/check-student-id")
     suspend fun checkStudentId(@Body request: CheckIdRequest): Response<CheckIdResponse>
+
+    @DELETE("api/assessments/me/clear")
+    suspend fun clearMyHistory(@Header("Authorization") token: String): Response<ResponseBody>
+
+    @DELETE("api/assessments/{id}")
+    suspend fun deleteSingleAssessment(
+        @Header("Authorization") token: String,
+        @Path("id") id: Long
+    ): Response<ResponseBody>
+
+    @DELETE("api/user/account")
+    suspend fun deleteAccount(@Header("Authorization") token: String): Response<ResponseBody>
+
+
+    // Add this to your existing ApiService.kt
+    @GET("api/support-contacts")
+    suspend fun getSupportContacts(
+        @Header("Authorization") token: String
+    ): retrofit2.Response<List<SupportContact>>
+
 }

@@ -227,6 +227,17 @@ class DatabaseHelper(context: Context) :
         db.close()
     }
 
+    // ✅ NEW: Completely wipes local data for account deletion and secure logouts
+    fun clearDatabase() {
+        val db = writableDatabase
+        db.delete("messages", null, null)
+        db.delete("survey", null, null)
+        db.delete("assessments", null, null)
+        db.delete("consent", null, null)
+        db.delete(TABLE_USERS, null, null)
+        db.close()
+    }
+
     // ✅ Data Classes
     data class MessageEntity(val message: String, val isUser: Boolean, val timestamp: String)
 

@@ -54,6 +54,11 @@ class SessionManager(context: Context) {
         prefs.edit().clear().apply()
     }
 
+    // ✅ NEW: Added to support Account Deletion and clean logouts
+    fun clearSession() {
+        prefs.edit().clear().apply()
+    }
+
     // Constants
     companion object {
         private const val SESSION_TIMEOUT_MS = 30 * 60 * 1000L // 30 Minutes
