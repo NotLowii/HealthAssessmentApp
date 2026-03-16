@@ -14,7 +14,7 @@ import com.example.healthassessment.data.network.dto.SupportContact
 
 class SupportContactAdapter(
     private val contacts: List<SupportContact>,
-    private val onFacebookClick: (String) -> Unit // ✅ NEW: We pass the click back to the Activity!
+    private val onFacebookClick: (String) -> Unit // Passes the click back to the Activity
 ) : RecyclerView.Adapter<SupportContactAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -49,12 +49,12 @@ class SupportContactAdapter(
         // Make sure the whole card itself is NOT clickable
         holder.itemView.setOnClickListener(null)
 
-        // Phone Button
-        if (!contact.phone.isNullOrEmpty()) {
+        // Phone Button - Added literal "null" check
+        if (!contact.phone.isNullOrEmpty() && contact.phone.lowercase() != "null") {
             holder.btnCall.visibility = View.VISIBLE
             holder.btnCall.setOnClickListener {
                 try {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${contact.phone}"))
+                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${contact.phone.trim()}"))
                     context.startActivity(intent)
                 } catch (e: Exception) {
                     Toast.makeText(context, "Unable to open dialer", Toast.LENGTH_SHORT).show()
@@ -64,12 +64,12 @@ class SupportContactAdapter(
             holder.btnCall.visibility = View.GONE
         }
 
-        // Email Button
-        if (!contact.email.isNullOrEmpty()) {
+        // Email Button - Added literal "null" check
+        if (!contact.email.isNullOrEmpty() && contact.email.lowercase() != "null") {
             holder.btnEmail.visibility = View.VISIBLE
             holder.btnEmail.setOnClickListener {
                 try {
-                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email}"))
+                    val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email.trim()}"))
                     context.startActivity(intent)
                 } catch (e: Exception) {
                     Toast.makeText(context, "No email app found", Toast.LENGTH_SHORT).show()
@@ -79,11 +79,12 @@ class SupportContactAdapter(
             holder.btnEmail.visibility = View.GONE
         }
 
-        // ✅ ONLY the Facebook Button is clickable, and it sends the URL to the Activity
-        if (!contact.facebook_url.isNullOrEmpty()) {
+        // Facebook Button - Extracts string safely and checks for "null"
+        val fbUrl = contact.facebook_url?.trim()
+        if (!fbUrl.isNullOrEmpty() && fbUrl.lowercase() != "null") {
             holder.btnFacebook.visibility = View.VISIBLE
             holder.btnFacebook.setOnClickListener {
-                onFacebookClick(contact.facebook_url.trim()) // Hand it off to GuidanceActivity!
+                onFacebookClick(fbUrl) // Hand it off to GuidanceActivity
             }
         } else {
             holder.btnFacebook.visibility = View.GONE

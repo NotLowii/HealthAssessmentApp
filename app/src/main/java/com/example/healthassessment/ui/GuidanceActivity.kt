@@ -46,17 +46,17 @@ class GuidanceActivity : AppCompatActivity() {
 
     private fun fetchDynamicContacts() {
         val token = sessionManager.getToken()
-        if (token.isNullOrEmpty()) {
-            Toast.makeText(this, "Authentication error. Please log in again.", Toast.LENGTH_SHORT).show()
-            return
-        }
+
+
+        val authHeader = if (token.isNullOrEmpty()) "" else "Bearer $token"
 
         binding.pbLoading.visibility = View.VISIBLE
 
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 val response = withContext(Dispatchers.IO) {
-                    RetrofitClient.api.getSupportContacts("Bearer $token")
+
+                    RetrofitClient.api.getSupportContacts(authHeader)
                 }
 
                 if (response.isSuccessful && response.body() != null) {
@@ -68,7 +68,7 @@ class GuidanceActivity : AppCompatActivity() {
                         activeState == "1" || activeState == "1.0" || activeState == "true"
                     }
 
-                    // ✅ Initialize Adapter and pass the raw database string directly into our cleaner function!
+                    // Initialize Adapter and pass the raw database string directly into our cleaner function!
                     binding.rvSupportContacts.adapter = SupportContactAdapter(activeContacts) { clickedUrl ->
                         openFacebookLink(clickedUrl)
                     }
@@ -84,24 +84,24 @@ class GuidanceActivity : AppCompatActivity() {
         }
     }
 
-    // ✅ The Bulletproof Link Opener
+
     private fun openFacebookLink(rawUrl: String) {
         try {
-            // 1. Destroy any invisible database characters, zero-width spaces, or line breaks
-            // This regex [^\\x20-\\x7E] removes anything that isn't a standard, printable keyboard character.
-            var cleanUrl = rawUrl.replace(Regex("[^\\x20-\\x7E]"), "").trim()
+            // 1. Destroy invisible characters AND fix escaped JSON slashes
+            var cleanUrl = rawUrl.replace(Regex("[^\\x20-\\x7E]"), "")
+                .replace("\\/", "/") // Changes \/ to /
+                .trim()
 
-            // 2. Add https:// if missing
-            if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
+            // 2. Add https:// only if a valid scheme is missing
+            if (!cleanUrl.startsWith("http://") &&
+                !cleanUrl.startsWith("https://") &&
+                !cleanUrl.startsWith("fb://")) {
                 cleanUrl = "https://$cleanUrl"
             }
 
             // 3. Fire the Intent
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl))
-
-            // Force it to behave like a new screen to bypass context blocks
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
             startActivity(intent)
 
         } catch (e: Exception) {

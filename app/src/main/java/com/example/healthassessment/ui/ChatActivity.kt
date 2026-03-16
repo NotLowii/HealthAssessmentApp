@@ -31,9 +31,12 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     private lateinit var adapter: ChatAdapter
     private val PREFS_NAME = "acc_chat_prefs"
     private val KEY_HISTORY = "chat_history"
+    private val KEY_SAVED_URL = "saved_rasa_url"
     private val gson = Gson()
-    private val RASA_URL = "https://rasaprochatbot-production.up.railway.app/webhooks/rest/webhook"
-    private val RASA_HEALTH_URL = "https://rasaprochatbot-production.up.railway.app/"
+
+    private var RASA_URL = "https://rasaprochatbot-production.up.railway.app/webhooks/rest/webhook"
+    private var RASA_HEALTH_URL = "https://rasaprochatbot-production.up.railway.app/"
+
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -54,12 +57,22 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         verifyAccountStatus()
         loadChatHistory()
 
+        // ALWAYS check bot status to fetch the latest URL from Laravel
         if (messages.isEmpty()) {
-            checkBotStatus()
+            checkBotStatus(showLoading = true)
         } else {
+            // Load saved URL immediately so they can chat right away
+            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
+            RASA_HEALTH_URL = savedUrl
+            RASA_URL = "${savedUrl}webhooks/rest/webhook"
+
             binding.btnSend.isEnabled = true
             binding.etChatMessage.isEnabled = true
             scrollToBottom()
+
+            // Still fetch in background just in case you changed the URL in admin panel
+            checkBotStatus(showLoading = false)
         }
 
         binding.btnSend.setOnClickListener {
@@ -98,7 +111,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             addMessageToUi(ChatUiMessage.Text(userMessage, true))
         }
 
-        // Show typing animation bubble instead of center screen loader
         adapter.addMessage(ChatUiMessage.Loading)
         scrollToBottom()
 
@@ -132,7 +144,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                 val responseString = response.body?.string().orEmpty()
 
                 withContext(Dispatchers.Main) {
-                    // Remove typing animation before showing response
                     adapter.removeLoading()
 
                     if (!response.isSuccessful) {
@@ -141,7 +152,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                     }
 
                     val responses = JSONArray(responseString)
-                    val firstNewMessageIndex = messages.size // Record index for scrolling
+                    val firstNewMessageIndex = messages.size
                     var hasNewMessages = false
 
                     for (i in 0 until responses.length()) {
@@ -155,7 +166,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
                     if (hasNewMessages) {
                         saveChatHistory()
-                        // Scroll to the TOP of the first new bot message
                         val layoutManager = binding.recyclerViewChat.layoutManager as LinearLayoutManager
                         layoutManager.scrollToPositionWithOffset(firstNewMessageIndex, 0)
                     }
@@ -169,9 +179,46 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         }
     }
 
-    private fun checkBotStatus() {
-        binding.progressBar.visibility = View.VISIBLE
+    // Added a parameter here so it can silently check in the background
+    private fun checkBotStatus(showLoading: Boolean = true) {
+        if (showLoading) {
+            binding.progressBar.visibility = View.VISIBLE
+        }
+
         CoroutineScope(Dispatchers.IO).launch {
+            try {
+                // 1. Grab the user's login token
+                val token = sessionManager.getToken()
+
+                // 2. Attach the token to the request header so Laravel lets us in!
+                val requestBuilder = Request.Builder()
+                    .url("https://mhloucare.site/api/chatbot-config")
+                    .get()
+
+                if (!token.isNullOrEmpty()) {
+                    requestBuilder.addHeader("Authorization", "Bearer $token")
+                }
+
+                val configRequest = requestBuilder.build()
+                val configResponse = client.newCall(configRequest).execute()
+
+                if (configResponse.isSuccessful) {
+                    val json = JSONObject(configResponse.body?.string().orEmpty())
+                    val dynamicUrl = json.getString("rasa_url")
+
+                    RASA_HEALTH_URL = if (dynamicUrl.endsWith("/")) dynamicUrl else "$dynamicUrl/"
+                    RASA_URL = "${RASA_HEALTH_URL}webhooks/rest/webhook"
+
+                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    prefs.edit().putString(KEY_SAVED_URL, RASA_HEALTH_URL).apply()
+                }
+            } catch (e: Exception) {
+                val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
+                RASA_HEALTH_URL = savedUrl
+                RASA_URL = "${savedUrl}webhooks/rest/webhook"
+            }
+
             val isOnline = try {
                 val request = Request.Builder().url(RASA_HEALTH_URL).get().build()
                 val response = client.newCall(request).execute()
@@ -223,7 +270,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                 is ChatUiMessage.Options -> ChatHistoryItem("OPTIONS", "", false, msg.options)
                 is ChatUiMessage.Loading -> ChatHistoryItem("LOADING", "", false)
             }
-        }.filter { it.type != "LOADING" } // Prevent saving the loading bubble to history
+        }.filter { it.type != "LOADING" }
 
         val json = gson.toJson(historyItems)
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
