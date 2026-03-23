@@ -27,131 +27,129 @@
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="16dp"
         app:cardCornerRadius="32dp"
         app:cardElevation="16dp"
         app:cardBackgroundColor="@android:color/white"
         app:strokeWidth="1dp"
         app:strokeColor="#FFFFFF"
         app:layout_constraintTop_toBottomOf="@+id/toolbarAssessmentIntro"
-        app:layout_constraintBottom_toTopOf="@+id/btnStartAssessment"
-        app:layout_constraintVertical_bias="0.4"> <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingVertical="28dp"
-        android:paddingHorizontal="20dp">
+        app:layout_constraintBottom_toTopOf="@+id/btnStartAssessment">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            app:cardCornerRadius="30dp"
-            app:cardElevation="6dp"
-            app:cardBackgroundColor="#F8F6FC"
-            app:strokeWidth="1dp"
-            app:strokeColor="#FFFFFF"
-            android:layout_marginBottom="16dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingVertical="16dp"
+            android:paddingHorizontal="20dp">
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:src="@drawable/ic_menu_assessment"
-                app:tint="@color/purple_700"
-                android:padding="14dp" />
-        </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="6dp"
+                app:cardBackgroundColor="#F8F6FC"
+                app:strokeWidth="1dp"
+                app:strokeColor="#FFFFFF"
+                android:layout_marginBottom="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Mental Health Check"
-            android:textSize="22sp"
-            android:fontFamily="sans-serif-black"
-            android:letterSpacing="-0.02"
-            android:textColor="#1D1D1D"
-            android:layout_marginBottom="12dp"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="#EDE7F6"
-            android:layout_marginBottom="20dp">
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/ic_menu_assessment"
+                    app:tint="@color/purple_700"
+                    android:padding="12dp" />
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PHQ-9 &amp; GAD-7"
-                android:textSize="12sp"
-                android:textColor="@color/purple_700"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp" />
-        </com.google.android.material.card.MaterialCardView>
+                android:text="Mental Health Check"
+                android:textSize="20sp"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="-0.02"
+                android:textColor="#1D1D1D"
+                android:layout_marginBottom="8dp"/>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F0F2F5"
-            android:layout_marginBottom="20dp"/>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="#FAFAFC"
-            app:strokeWidth="1dp"
-            app:strokeColor="#EAEAEA">
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#EDE7F6"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PHQ-9 &amp; GAD-7"
+                    android:textSize="12sp"
+                    android:textColor="@color/purple_700"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="6dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F0F2F5"
+                android:layout_marginBottom="16dp"/>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#FAFAFC"
+                app:strokeWidth="1dp"
+                app:strokeColor="#EAEAEA">
 
                 <TextView
                     android:id="@+id/tvAssessmentIntro"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textSize="14sp"
+                    android:layout_height="match_parent"
+                    android:padding="16dp"
                     android:textColor="#555555"
                     android:fontFamily="sans-serif-medium"
-                    android:lineSpacingExtra="4dp"
                     android:gravity="center"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeMaxTextSize="14sp"
+                    app:autoSizeStepGranularity="1sp"
                     android:text="Processing..."/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="20dp"
-            android:gravity="center">
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@android:drawable/ic_menu_recent_history"
-                app:tint="#9E9E9E"/>
-
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Takes about 2-3 minutes"
-                android:textSize="12sp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="#9E9E9E"
-                android:layout_marginStart="6dp"/>
-        </LinearLayout>
+                android:orientation="horizontal"
+                android:layout_marginTop="16dp"
+                android:gravity="center">
 
-    </LinearLayout>
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@android:drawable/ic_menu_recent_history"
+                    app:tint="#9E9E9E"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Takes about 2-3 minutes"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="#9E9E9E"
+                    android:layout_marginStart="6dp"/>
+            </LinearLayout>
+
+        </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton

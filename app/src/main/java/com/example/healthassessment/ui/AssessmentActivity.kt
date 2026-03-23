@@ -188,10 +188,9 @@ class AssessmentActivity : BaseActivity() {
     private fun setupExplanationSpinner() {
         val languages = arrayOf("English", "Tagalog", "Waray", "Bisaya")
 
-        // ✨ ULTRA-PREMIUM DROPDOWN STYLING ✨
         val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, languages) {
 
-            // 1. Styles the text when the dropdown is CLOSED
+            // Styles the text when the dropdown is CLOSED
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getView(position, convertView, parent) as TextView
                 view.textSize = 13f
@@ -201,14 +200,11 @@ class AssessmentActivity : BaseActivity() {
                 return view
             }
 
-            // 2. Styles the items inside the menu when the dropdown is OPEN
+            // Styles the items inside the menu when the dropdown is OPEN
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getDropDownView(position, convertView, parent) as TextView
 
-                // Huge, touch-friendly padding
-                view.setPadding(48, 40, 48, 40)
                 view.textSize = 15f
-
                 if (position == spinnerExplanationLang.selectedItemPosition) {
                     // Highlight the currently selected language
                     view.setTextColor(ContextCompat.getColor(context, R.color.purple_700))
@@ -240,7 +236,6 @@ class AssessmentActivity : BaseActivity() {
     }
 
     private fun showQuestion() {
-        // ✨ SMOOTH PROGRESS BAR ANIMATION ✨
         val progress = ((currentQuestionIndex + 1) * 100) / questions.size
         ObjectAnimator.ofInt(progressBar, "progress", progressBar.progress, progress)
             .setDuration(400)
@@ -314,7 +309,6 @@ class AssessmentActivity : BaseActivity() {
             isAnswered = true
         }
 
-        // ✨ SLIDE-UP ANIMATION FOR OPTIONS ✨
         rgOptions.alpha = 0f
         rgOptions.translationY = 40f
         rgOptions.animate()

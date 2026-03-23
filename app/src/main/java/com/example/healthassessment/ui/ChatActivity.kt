@@ -133,10 +133,17 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             }
 
             try {
+                // --- THE UPDATED PART: Fetching the real User ID! ---
+                // We use your sessionManager since it is already inherited from BaseActivity
+                // Note: If your getter in SessionManager is named differently (e.g., fetchUserId()), change it here.
+                val studentId = sessionManager.getUserId()?.toString() ?: "default_user"
+
                 val json = JSONObject().apply {
-                    put("sender", "android_user")
+                    put("sender", studentId) // Sends the logged-in user ID to Railway
                     put("message", userMessage)
                 }
+                // --- END OF UPDATED PART ---
+
                 val body = json.toString().toRequestBody("application/json".toMediaType())
                 val request = Request.Builder().url(RASA_URL).post(body).build()
 
@@ -179,7 +186,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         }
     }
 
-    // Added a parameter here so it can silently check in the background
     private fun checkBotStatus(showLoading: Boolean = true) {
         if (showLoading) {
             binding.progressBar.visibility = View.VISIBLE
