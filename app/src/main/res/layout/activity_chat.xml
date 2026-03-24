@@ -19,6 +19,10 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:background="@color/purple_700"
+
+            app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
             app:title="ACC Care"
             app:titleCentered="true"
             app:titleTextColor="@android:color/white"
@@ -33,70 +37,93 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:paddingTop="12dp"
-        android:paddingBottom="88dp"
+        android:paddingBottom="100dp"
         app:layout_constraintTop_toBottomOf="@id/appBarLayout"
         app:layout_constraintBottom_toBottomOf="parent"/>
 
     <LinearLayout
-        android:id="@+id/inputContainer"
+        android:id="@+id/bottomWrapper"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp"
-        android:gravity="center_vertical"
-        android:background="@android:color/transparent"
+        android:orientation="vertical"
+        android:background="#F2F4F8"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/inputContainer"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:cardCornerRadius="28dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="#FFFFFF"
-            app:cardBackgroundColor="@android:color/white">
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="12dp"
+            android:gravity="center_vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:background="@android:color/transparent">
 
-            <EditText
-                android:id="@+id/etChatMessage"
-                android:layout_width="match_parent"
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:hint="Type a message..."
-                android:background="@android:color/transparent"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="12dp"
-                android:maxLines="4"
-                android:minHeight="48dp"
-                android:textSize="15sp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="#1D1D1D"
-                android:textColorHint="#9E9E9E"/>
-        </com.google.android.material.card.MaterialCardView>
+                android:layout_weight="1"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="8dp"
+                app:strokeWidth="0dp"
+                app:cardBackgroundColor="@android:color/white">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/btnSendCard"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="12dp"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="3dp"
-            app:cardBackgroundColor="@color/purple_700"
-            app:strokeWidth="1dp"
-            app:strokeColor="#40FFFFFF"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground">
+                <EditText
+                    android:id="@+id/etChatMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Type a message..."
+                    android:background="@android:color/transparent"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="12dp"
+                    android:maxLines="4"
+                    android:minHeight="48dp"
+                    android:textSize="15sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="#1D1D1D"
+                    android:textColorHint="#9E9E9E"/>
+            </com.google.android.material.card.MaterialCardView>
 
-            <ImageView
-                android:id="@+id/btnSend"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_send"
-                android:layout_marginStart="2dp"
-                app:tint="@android:color/white" />
-        </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnSendCard"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@color/purple_700"
+                app:strokeWidth="0dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+
+                <ImageView
+                    android:id="@+id/btnSend"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_send"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginBottom="1dp"
+                    app:tint="@android:color/white" />
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvAILimitWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ACC Care is AI and can make mistakes. Check important info."
+            android:textAlignment="center"
+            android:textColor="#9E9E9E"
+            android:textSize="11sp"
+            android:paddingBottom="12dp" />
+
     </LinearLayout>
 
     <com.google.android.material.card.MaterialCardView

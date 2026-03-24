@@ -70,7 +70,11 @@
 
         <activity android:name=".ui.AssessmentActivity" android:label="@string/menu_assessment" />
 
-        <activity android:name=".ui.ChatActivity" android:label="@string/menu_chat" />
+        <activity
+            android:name=".ui.ChatActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait"
+            android:exported="false" />
 
         <activity android:name=".ui.GuidanceActivity" android:label="@string/menu_guidance" />
 

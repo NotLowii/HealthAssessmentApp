@@ -1,41 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/optionsRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="4dp"
     android:orientation="horizontal"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp"
-    android:paddingStart="12dp"
-    android:paddingEnd="48dp"
-    android:gravity="top|start">
+    android:gravity="start|bottom">
 
-    <View
-        android:layout_width="40dp"
-        android:layout_height="1dp"/>
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="2dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp"
+        app:cardBackgroundColor="@android:color/transparent">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher_round" />
+
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bubble_bot"
-        android:backgroundTint="@android:color/white"
-        android:elevation="2dp"
-        android:padding="12dp"
-        android:orientation="vertical">
+        android:padding="16dp"
+        android:orientation="vertical"
+        android:layout_marginEnd="48dp">
 
         <TextView
             android:id="@+id/tvOptionsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Suggested Topics"
+            android:text="Here are some things you can ask me:"
             android:textStyle="bold"
             android:textSize="14sp"
             android:textColor="@color/purple_700"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="12dp"/>
 
         <LinearLayout
             android:id="@+id/optionsContainer"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 

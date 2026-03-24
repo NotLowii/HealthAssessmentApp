@@ -23,6 +23,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
@@ -33,6 +35,8 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     private val KEY_HISTORY = "chat_history"
     private val KEY_SAVED_URL = "saved_rasa_url"
     private val gson = Gson()
+
+    private var isAiReplying = false
 
     private var RASA_URL = "https://rasaprochatbot-production.up.railway.app/webhooks/rest/webhook"
     private var RASA_HEALTH_URL = "https://rasaprochatbot-production.up.railway.app/"
@@ -47,6 +51,13 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         binding = ActivityChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val immInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(0, 0, 0, immInsets.bottom + systemBars.bottom)
+            insets
+        }
+
         setSupportActionBar(binding.toolbarChat)
         binding.toolbarChat.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
@@ -54,24 +65,22 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         binding.recyclerViewChat.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewChat.adapter = adapter
 
+        // Trigger the disclaimer dialog on activity start
+        showDisclaimerDialog()
+
         verifyAccountStatus()
         loadChatHistory()
 
-        // ALWAYS check bot status to fetch the latest URL from Laravel
         if (messages.isEmpty()) {
             checkBotStatus(showLoading = true)
         } else {
-            // Load saved URL immediately so they can chat right away
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
             RASA_HEALTH_URL = savedUrl
             RASA_URL = "${savedUrl}webhooks/rest/webhook"
 
-            binding.btnSend.isEnabled = true
-            binding.etChatMessage.isEnabled = true
+            unlockChatUI()
             scrollToBottom()
-
-            // Still fetch in background just in case you changed the URL in admin panel
             checkBotStatus(showLoading = false)
         }
 
@@ -104,6 +113,8 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     }
 
     private fun sendMessage(userMessage: String) {
+        if (isAiReplying) return
+
         val lastMsg = messages.lastOrNull()
         val isDuplicate = lastMsg is ChatUiMessage.Text && lastMsg.text == userMessage
 
@@ -113,6 +124,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
         adapter.addMessage(ChatUiMessage.Loading)
         scrollToBottom()
+        lockChatUI()
 
         CoroutineScope(Dispatchers.IO).launch {
             val token = sessionManager.getToken()
@@ -122,27 +134,29 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                     if (profileResponse.isSuccessful && profileResponse.body() != null) {
                         val isActive = profileResponse.body()!!.is_active?.toString() ?: "1"
                         if (isActive == "0") {
-                            withContext(Dispatchers.Main) { handleAuthError(401) }
+                            withContext(Dispatchers.Main) {
+                                handleAuthError(401)
+                                unlockChatUI()
+                            }
                             return@launch
                         }
                     } else if (profileResponse.code() == 401 || profileResponse.code() == 403) {
-                        withContext(Dispatchers.Main) { handleAuthError(profileResponse.code()) }
+                        withContext(Dispatchers.Main) {
+                            handleAuthError(profileResponse.code())
+                            unlockChatUI()
+                        }
                         return@launch
                     }
                 } catch (e: Exception) { }
             }
 
             try {
-                // --- THE UPDATED PART: Fetching the real User ID! ---
-                // We use your sessionManager since it is already inherited from BaseActivity
-                // Note: If your getter in SessionManager is named differently (e.g., fetchUserId()), change it here.
                 val studentId = sessionManager.getUserId()?.toString() ?: "default_user"
 
                 val json = JSONObject().apply {
-                    put("sender", studentId) // Sends the logged-in user ID to Railway
+                    put("sender", studentId)
                     put("message", userMessage)
                 }
-                // --- END OF UPDATED PART ---
 
                 val body = json.toString().toRequestBody("application/json".toMediaType())
                 val request = Request.Builder().url(RASA_URL).post(body).build()
@@ -152,6 +166,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
                 withContext(Dispatchers.Main) {
                     adapter.removeLoading()
+                    unlockChatUI()
 
                     if (!response.isSuccessful) {
                         showBotMessage("ACC Care just went offline. Please try again later.")
@@ -180,10 +195,25 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     adapter.removeLoading()
+                    unlockChatUI()
                     showBotMessage("Connection lost.")
                 }
             }
         }
+    }
+
+    private fun lockChatUI() {
+        isAiReplying = true
+        binding.btnSend.isEnabled = false
+        binding.etChatMessage.isEnabled = false
+        binding.etChatMessage.hint = "ACC Care is typing..."
+    }
+
+    private fun unlockChatUI() {
+        isAiReplying = false
+        binding.btnSend.isEnabled = true
+        binding.etChatMessage.isEnabled = true
+        binding.etChatMessage.hint = "Type a message..."
     }
 
     private fun checkBotStatus(showLoading: Boolean = true) {
@@ -193,10 +223,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                // 1. Grab the user's login token
                 val token = sessionManager.getToken()
-
-                // 2. Attach the token to the request header so Laravel lets us in!
                 val requestBuilder = Request.Builder()
                     .url("https://mhloucare.site/api/chatbot-config")
                     .get()
@@ -239,17 +266,26 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     }
 
     private fun setChatOnline() {
-        binding.btnSend.isEnabled = true
-        binding.etChatMessage.isEnabled = true
-        binding.etChatMessage.hint = "Type a message..."
+        unlockChatUI()
+
         if (messages.isEmpty()) {
-            addMessageToUi(ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online.", false))
+            addMessageToUi(ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online. How can I help you today?", false))
+
+            val readyQuestions = listOf(
+                ChatOption("App Info", "What is this app about and what are its benefits?"),
+                ChatOption("Assessments", "What are the PHQ-9 and GAD-7 assessments?"),
+                ChatOption("Calm Down Steps", "Can you give me steps to calm down from stress?"),
+                ChatOption("Guidance Office", "How can I contact the ACC Guidance Office?")
+            )
+
+            addMessageToUi(ChatUiMessage.Options(readyQuestions))
         }
     }
 
     private fun setChatOffline() {
         if (messages.isEmpty()) {
-            addMessageToUi(ChatUiMessage.Text("ACC Care is offline...", false))
+            // FIX: If it's offline, it will ONLY print this message. No buttons will appear!
+            addMessageToUi(ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false))
         }
         binding.btnSend.isEnabled = false
         binding.etChatMessage.isEnabled = false
@@ -300,6 +336,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     }
 
     override fun onOptionClicked(option: ChatOption) {
+        if (isAiReplying) return
         sendMessage(option.payload)
     }
 
@@ -309,18 +346,63 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return if (item.itemId == R.id.action_clear_chat) {
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().remove(KEY_HISTORY).apply()
-            messages.clear()
-            adapter.notifyDataSetChanged()
-            true
-        } else super.onOptionsItemSelected(item)
+        return when (item.itemId) {
+            R.id.action_clear_chat -> {
+                val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                prefs.edit().remove(KEY_HISTORY).apply()
+                messages.clear()
+                adapter.notifyDataSetChanged()
+
+                // Accurately checks the server status instead of forcing it online
+                checkBotStatus(showLoading = true)
+                true
+            }
+            R.id.action_info -> {
+                // Clicking the info icon forces the disclaimer dialog to show
+                showDisclaimerDialog(forceShow = true)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun scrollToBottom() {
         if (messages.isNotEmpty()) {
             binding.recyclerViewChat.scrollToPosition(messages.size - 1)
+        }
+    }
+
+    // UPDATED: Now accepts a forceShow parameter so the Menu button can trigger it
+    private fun showDisclaimerDialog(forceShow: Boolean = false) {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val hasSeenDisclaimer = prefs.getBoolean("has_seen_disclaimer", false)
+
+        if (!hasSeenDisclaimer || forceShow) {
+            val dialogView = layoutInflater.inflate(R.layout.dialog_disclaimer, null)
+
+            val dialog = android.app.AlertDialog.Builder(this)
+                .setView(dialogView)
+                // If they clicked the menu button, let them tap outside to close it.
+                .setCancelable(forceShow)
+                .create()
+
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+            val btnUnderstand = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnUnderstand)
+
+            // If they are just checking the info, change the button text to "Close"
+            if (forceShow) {
+                btnUnderstand.text = "Close"
+            }
+
+            btnUnderstand.setOnClickListener {
+                if (!hasSeenDisclaimer) {
+                    prefs.edit().putBoolean("has_seen_disclaimer", true).apply()
+                }
+                dialog.dismiss()
+            }
+
+            dialog.show()
         }
     }
 }

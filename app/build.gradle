@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace 'com.example.healthassessment'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
-        applicationId 'com.example.healthassessment'
+        applicationId 'com.mhloucare.healthassessment'
         minSdk 24
-        targetSdk 34
-        versionCode 10
-        versionName "6.4"
+        targetSdk 35
+        versionCode 16
+        versionName "1.0.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
