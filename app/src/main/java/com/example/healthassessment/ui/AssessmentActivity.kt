@@ -2,6 +2,7 @@ package com.example.healthassessment.ui
 
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -18,6 +19,8 @@ import androidx.core.content.ContextCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.network.dto.AssessmentSubmitRequest
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.*
 
 class AssessmentActivity : BaseActivity() {
@@ -36,8 +39,16 @@ class AssessmentActivity : BaseActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private var currentQuestionIndex = 0
-    private var selectedLangIndex = 0 // 0=English, 1=Tagalog, 2=Waray, 3=Bisaya
+    private var selectedLangIndex = 0
     private val answers = mutableMapOf<Int, Int>()
+
+    // --- FIX: Flag to prevent saving when the assessment is done ---
+    private var isSubmitted = false
+
+    // Constants for Saving Progress
+    private val PREFS_NAME = "AssessmentPrefs"
+    private val KEY_INDEX = "current_index"
+    private val KEY_ANSWERS = "saved_answers"
 
     private val questions = listOf(
         "Little interest or pleasure in doing things.",
@@ -147,7 +158,11 @@ class AssessmentActivity : BaseActivity() {
         val toolbar = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbarAssessment)
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        toolbar.setNavigationOnClickListener {
+            saveAnswer()
+            saveCurrentProgress()
+            onBackPressedDispatcher.onBackPressed()
+        }
 
         tvAssessmentType = findViewById(R.id.tvAssessmentType)
         tvQuestion = findViewById(R.id.tvQuestion)
@@ -160,6 +175,7 @@ class AssessmentActivity : BaseActivity() {
         progressBar = findViewById(R.id.progressBar)
         tvQuestionNumber = findViewById(R.id.tvQuestionNumber)
 
+        loadSavedProgress()
         setupExplanationSpinner()
         showQuestion()
 
@@ -167,6 +183,7 @@ class AssessmentActivity : BaseActivity() {
             if (currentQuestionIndex > 0) {
                 saveAnswer()
                 currentQuestionIndex--
+                saveCurrentProgress()
                 showQuestion()
             }
         }
@@ -175,6 +192,7 @@ class AssessmentActivity : BaseActivity() {
             saveAnswer()
             if (currentQuestionIndex < questions.size - 1) {
                 currentQuestionIndex++
+                saveCurrentProgress()
                 showQuestion()
             }
         }
@@ -185,12 +203,43 @@ class AssessmentActivity : BaseActivity() {
         }
     }
 
+    private fun saveCurrentProgress() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+
+        editor.putInt(KEY_INDEX, currentQuestionIndex)
+
+        val jsonAnswers = Gson().toJson(answers)
+        editor.putString(KEY_ANSWERS, jsonAnswers)
+
+        editor.apply()
+    }
+
+    private fun loadSavedProgress() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        currentQuestionIndex = prefs.getInt(KEY_INDEX, 0)
+
+        val jsonAnswers = prefs.getString(KEY_ANSWERS, null)
+        if (jsonAnswers != null) {
+            val type = object : TypeToken<MutableMap<Int, Int>>() {}.type
+            val savedAnswers: MutableMap<Int, Int>? = Gson().fromJson(jsonAnswers, type)
+            if (savedAnswers != null) {
+                answers.clear()
+                answers.putAll(savedAnswers)
+            }
+        }
+    }
+
+    private fun clearSavedProgress() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().clear().apply()
+    }
+
     private fun setupExplanationSpinner() {
         val languages = arrayOf("English", "Tagalog", "Waray", "Bisaya")
 
         val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, languages) {
 
-            // Styles the text when the dropdown is CLOSED
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getView(position, convertView, parent) as TextView
                 view.textSize = 13f
@@ -200,18 +249,15 @@ class AssessmentActivity : BaseActivity() {
                 return view
             }
 
-            // Styles the items inside the menu when the dropdown is OPEN
             override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val view = super.getDropDownView(position, convertView, parent) as TextView
 
                 view.textSize = 15f
                 if (position == spinnerExplanationLang.selectedItemPosition) {
-                    // Highlight the currently selected language
                     view.setTextColor(ContextCompat.getColor(context, R.color.purple_700))
-                    view.setBackgroundColor(Color.parseColor("#F3E5F5")) // Very soft purple
+                    view.setBackgroundColor(Color.parseColor("#F3E5F5"))
                     view.typeface = Typeface.DEFAULT_BOLD
                 } else {
-                    // Standard unselected item
                     view.setTextColor(Color.parseColor("#424242"))
                     view.setBackgroundColor(Color.WHITE)
                     view.typeface = Typeface.DEFAULT
@@ -402,6 +448,10 @@ class AssessmentActivity : BaseActivity() {
                 }
 
                 if (res.isSuccessful) {
+                    // --- FIX APPLIED HERE ---
+                    isSubmitted = true
+                    clearSavedProgress()
+
                     val intent = Intent(this@AssessmentActivity, ResultActivity::class.java).apply {
                         putExtra("TOTAL_SCORE", totalScore)
                         putExtra("PHQ9_SCORE", phq9Score)
@@ -422,6 +472,15 @@ class AssessmentActivity : BaseActivity() {
                 btnSubmit.isEnabled = true
                 btnSubmit.text = "Submit Assessment"
             }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // --- FIX APPLIED HERE: Only save if NOT successfully submitted ---
+        if (!isSubmitted) {
+            saveAnswer()
+            saveCurrentProgress()
         }
     }
 

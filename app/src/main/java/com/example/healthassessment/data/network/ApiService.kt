@@ -93,10 +93,16 @@ interface ApiService {
     suspend fun deleteAccount(@Header("Authorization") token: String): Response<ResponseBody>
 
 
-    // Add this to your existing ApiService.kt
+
     @GET("api/support-contacts")
     suspend fun getSupportContacts(
         @Header("Authorization") token: String
     ): retrofit2.Response<List<SupportContact>>
+
+    @POST("api/feedback") // Replace with your exact Laravel route
+    suspend fun submitFeedback(
+        @Header("Authorization") token: String, // Keeping your established pattern
+        @Body request: FeedbackRequest
+    ): Response<ResponseBody>
 
 }

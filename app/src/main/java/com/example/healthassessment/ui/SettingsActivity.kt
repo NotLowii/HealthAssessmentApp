@@ -6,6 +6,8 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -13,7 +15,13 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+
 import com.example.healthassessment.R
+
+
+
+
 import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.network.dto.RequestOtpRequest
@@ -64,6 +72,50 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_settings, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_about_app -> {
+                showAboutAppDialog()
+                true
+            }
+            R.id.action_feedback -> {
+                startActivity(Intent(this, FeedbackActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun showAboutAppDialog() {
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_about_app)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.9).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        val tvVersion = dialog.findViewById<TextView>(R.id.tvAppVersion)
+
+        // Use PackageManager to reliably get the version name from your app
+        val versionName = try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            pInfo.versionName
+        } catch (e: Exception) {
+            "1.0.0" // Fallback just in case
+        }
+
+        tvVersion.text = "Version $versionName"
+
+        dialog.findViewById<MaterialButton>(R.id.btnCloseAbout).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+
     private fun loadUserData() {
         val userId = sessionManager.getUserId()
         if (userId != -1L) {
@@ -87,7 +139,6 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    // ✅ NEW: Redesigned Delete Account Modal
     private fun showDeleteAccountModal() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_delete_confirmation)
@@ -109,7 +160,7 @@ class SettingsActivity : BaseActivity() {
         dialog.show()
     }
 
-    // --- PRO MODAL EDIT SYSTEM USING BOTTOM SHEET ---
+    @Suppress("DEPRECATION")
     private fun showEditProfileModal() {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.dialog_edit_profile, null)
@@ -117,12 +168,8 @@ class SettingsActivity : BaseActivity() {
 
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
-        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        bottomSheet?.let {
-            val behavior = BottomSheetBehavior.from(it)
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-        }
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
 
         val etEmail = view.findViewById<TextInputEditText>(R.id.etModalEmail)
         val etPhone = view.findViewById<TextInputEditText>(R.id.etModalPhone)
@@ -225,18 +272,16 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun showOtpDialog(newEmail: String, newPhone: String, password: String) {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.activity_verify_otp, null)
         dialog.setContentView(view)
 
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        bottomSheet?.let {
-            val behavior = BottomSheetBehavior.from(it)
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-            behavior.skipCollapsed = true
-        }
+
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
 
         val tvEmailDisplay = view.findViewById<TextView>(R.id.tvEmailDisplay)
         val etOtp = view.findViewById<EditText>(R.id.etOtp)
@@ -403,7 +448,6 @@ class SettingsActivity : BaseActivity() {
                 if (response.isSuccessful) {
                     Toast.makeText(this@SettingsActivity, "Account deleted successfully", Toast.LENGTH_LONG).show()
 
-                    // Clear local session & DB and boot to login
                     sessionManager.clearSession()
                     dbHelper.clearDatabase()
 
