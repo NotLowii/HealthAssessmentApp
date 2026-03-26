@@ -1,17 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_info"
-        android:title="Disclaimer Info"
-        android:icon="@android:drawable/ic_menu_info_details"
-        app:iconTint="@android:color/white"
-        app:showAsAction="always" />
+        android:id="@+id/action_open_chathead"
+        android:title="Open Chathead"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_clear_chat"
         android:title="Clear Chat"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_info"
+        android:title="Info"
+        app:showAsAction="never" />
 </menu>

@@ -6,8 +6,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="24dp"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="12dp"
+    app:cardCornerRadius="32dp"
+    app:cardElevation="24dp"
     app:strokeWidth="0dp"
     app:cardBackgroundColor="@android:color/white">
 
@@ -15,49 +15,53 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="32dp"
+        android:paddingTop="36dp"
         android:paddingBottom="24dp"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="28dp"
         android:gravity="center">
 
-        <FrameLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp">
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="48dp"
+            app:cardElevation="8dp"
+            app:strokeWidth="2dp"
+            app:strokeColor="#F0F0F5"
+            app:cardBackgroundColor="@android:color/white">
 
-            <View
-                android:layout_width="90dp"
-                android:layout_height="90dp"
-                android:background="@drawable/bg_profile_shadow"
-                android:layout_gravity="center"/>
-
-            <com.google.android.material.imageview.ShapeableImageView
-                android:layout_width="84dp"
-                android:layout_height="84dp"
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:scaleType="centerCrop"
                 android:src="@mipmap/ic_launcher"
-                app:shapeAppearanceOverlay="@style/CircleImage"
-                app:strokeColor="#F3E5F5"
-                app:strokeWidth="4dp"
-                android:padding="4dp"
-                android:layout_gravity="center"/>
-        </FrameLayout>
+                android:padding="8dp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ACC Care Assessment"
+            android:text="ACC Care"
             android:fontFamily="sans-serif-black"
             android:textColor="#1D1D1D"
-            android:textSize="22sp"
+            android:textSize="24sp"
             android:letterSpacing="-0.02"
+            android:textAlignment="center" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mental Health Assessment"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#8E8E93"
+            android:textSize="14sp"
+            android:layout_marginBottom="12dp"
             android:textAlignment="center" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:cardBackgroundColor="#F5F5F7"
+            app:cardBackgroundColor="#1A6200EE"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
@@ -68,41 +72,48 @@
                 android:layout_height="wrap_content"
                 tools:text="Version 1.0.0"
                 android:fontFamily="sans-serif-bold"
-                android:textColor="#8E8E93"
+                android:textColor="@color/purple_700"
                 android:textSize="12sp"
-                android:paddingHorizontal="12dp"
+                android:letterSpacing="0.05"
+                android:paddingHorizontal="14dp"
                 android:paddingVertical="6dp" />
         </com.google.android.material.card.MaterialCardView>
 
-        <View
-            android:layout_width="48dp"
-            android:layout_height="4dp"
-            android:background="@color/purple_700"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="24dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="A mental health assessment platform equipped with an AI chatbot, proudly developed exclusively for the students of Abuyog Community College."
-            android:fontFamily="sans-serif-medium"
-            android:textColor="#666666"
-            android:textSize="14sp"
-            android:lineSpacingExtra="6dp"
-            android:textAlignment="center"
-            android:layout_marginBottom="32dp"/>
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="32dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="#F8F9FA"
+            app:strokeWidth="1dp"
+            app:strokeColor="#EAEAEA">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="A mental health platform equipped with an AI chatbot, proudly developed exclusively for the students of Abuyog Community College."
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#555555"
+                android:textSize="14sp"
+                android:lineSpacingExtra="6dp"
+                android:textAlignment="center"
+                android:padding="20dp"/>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCloseAbout"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Close"
-            android:textColor="@color/purple_700"
+            android:text="Got it"
+            android:textColor="@android:color/white"
             android:fontFamily="sans-serif-bold"
             android:textSize="16sp"
             android:textAllCaps="false"
-            app:cornerRadius="16dp"/>
+            app:backgroundTint="@color/purple_700"
+            app:cornerRadius="28dp"
+            app:elevation="2dp" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,6 +1,7 @@
 package com.example.healthassessment.ui
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -17,6 +18,7 @@ import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.databinding.ActivityMainBinding
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -139,6 +141,9 @@ class MainActivity : BaseActivity() {
     private fun setupListeners() {
         binding.btnMenu.setOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
 
+        // ✨ NEW: Handle Info button click to show About Dialog
+        binding.btnInfoMain.setOnClickListener { showAboutDialog() }
+
         binding.btnLogoutCustom.setOnClickListener {
             if (!sessionManager.getToken().isNullOrEmpty()) {
                 sessionManager.clearAuth()
@@ -173,6 +178,33 @@ class MainActivity : BaseActivity() {
         }
     }
 
+    // ✨ NEW: Function to inflate and show your About Dialog
+    private fun showAboutDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_about_app, null)
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .create()
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        // Try to fetch app version dynamically, default to 1.0.0 if failed
+        val versionText = dialogView.findViewById<TextView>(R.id.tvAppVersion)
+        try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            val version = pInfo.versionName
+            versionText.text = "Version $version"
+        } catch (e: PackageManager.NameNotFoundException) {
+            versionText.text = "Version 1.0.0"
+        }
+
+        val btnClose = dialogView.findViewById<MaterialButton>(R.id.btnCloseAbout)
+        btnClose.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
+    }
+
     private fun handleNavigationItem(item: MenuItem) {
         when (item.itemId) {
             R.id.nav_assessment -> binding.btnGetStarted.performClick()
@@ -185,7 +217,6 @@ class MainActivity : BaseActivity() {
                 if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must log in to access Settings.")
                 else startActivity(Intent(this, SettingsActivity::class.java))
             }
-            // ✅ THE FIX: Added nav_guidance mapping here
             R.id.nav_guidance -> {
                 startActivity(Intent(this, GuidanceActivity::class.java))
             }

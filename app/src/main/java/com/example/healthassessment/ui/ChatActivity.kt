@@ -1,11 +1,18 @@
 package com.example.healthassessment.ui
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.healthassessment.R
 import com.example.healthassessment.data.network.RetrofitClient
@@ -23,8 +30,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
@@ -46,6 +51,10 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
+    companion object {
+        private const val OVERLAY_PERMISSION_REQ_CODE = 1000
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChatBinding.inflate(layoutInflater)
@@ -59,6 +68,8 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         }
 
         setSupportActionBar(binding.toolbarChat)
+        // Hides the default action bar title to prevent double titles
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         binding.toolbarChat.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         adapter = ChatAdapter(messages, binding.recyclerViewChat, this)
@@ -284,7 +295,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
     private fun setChatOffline() {
         if (messages.isEmpty()) {
-            // FIX: If it's offline, it will ONLY print this message. No buttons will appear!
             addMessageToUi(ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false))
         }
         binding.btnSend.isEnabled = false
@@ -317,6 +327,9 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         val json = gson.toJson(historyItems)
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_HISTORY, json).apply()
+
+        // ✨ THE FIX: Tell the floating bubble to sync its messages!
+        sendBroadcast(Intent("SYNC_CHAT"))
     }
 
     private fun loadChatHistory() {
@@ -347,18 +360,34 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
+            R.id.action_open_chathead -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                    // Ask user for permission to draw over other apps
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivityForResult(intent, OVERLAY_PERMISSION_REQ_CODE)
+                    Toast.makeText(this, "Please allow overlay permission to use the chathead.", Toast.LENGTH_LONG).show()
+                } else {
+                    // Permission granted, start the service and minimize app
+                    startService(Intent(this, ChatHeadService::class.java))
+                    moveTaskToBack(true)
+                }
+                true
+            }
             R.id.action_clear_chat -> {
                 val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 prefs.edit().remove(KEY_HISTORY).apply()
                 messages.clear()
                 adapter.notifyDataSetChanged()
-
-                // Accurately checks the server status instead of forcing it online
                 checkBotStatus(showLoading = true)
+
+                // ✨ THE FIX: Clear the bubble's chat too!
+                sendBroadcast(Intent("SYNC_CHAT"))
                 true
             }
             R.id.action_info -> {
-                // Clicking the info icon forces the disclaimer dialog to show
                 showDisclaimerDialog(forceShow = true)
                 true
             }
@@ -372,7 +401,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         }
     }
 
-    // UPDATED: Now accepts a forceShow parameter so the Menu button can trigger it
     private fun showDisclaimerDialog(forceShow: Boolean = false) {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val hasSeenDisclaimer = prefs.getBoolean("has_seen_disclaimer", false)
@@ -382,7 +410,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
             val dialog = android.app.AlertDialog.Builder(this)
                 .setView(dialogView)
-                // If they clicked the menu button, let them tap outside to close it.
                 .setCancelable(forceShow)
                 .create()
 
@@ -390,7 +417,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
             val btnUnderstand = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnUnderstand)
 
-            // If they are just checking the info, change the button text to "Close"
             if (forceShow) {
                 btnUnderstand.text = "Close"
             }
@@ -404,5 +430,11 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
             dialog.show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Keep this so the chat history syncs if you typed something in the bubble!
+        loadChatHistory()
     }
 }
