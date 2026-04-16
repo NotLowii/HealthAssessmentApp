@@ -9,5 +9,7 @@ data class SupportContact(
     val email: String?,
     val address: String?,
     val facebook_url: String?,
+    val profile_photo_url: String?,
+    val site_photo_url: String?,
     val is_active: Any?
 )

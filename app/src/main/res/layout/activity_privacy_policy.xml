@@ -54,7 +54,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Last Updated: Feb 2024"
+            android:text="Last Updated: Feb 2026"
             android:textColor="#9CA3AF"
             android:textSize="13sp"
             android:textStyle="bold"

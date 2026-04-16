@@ -6,18 +6,22 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.healthassessment.R
 import com.example.healthassessment.data.network.dto.SupportContact
 
 class SupportContactAdapter(
     private val contacts: List<SupportContact>,
-    private val onFacebookClick: (String) -> Unit // Passes the click back to the Activity
+    private val onFacebookClick: (String) -> Unit,
+    private val onCardClick: (SupportContact) -> Unit // ✅ Added Click Listener
 ) : RecyclerView.Adapter<SupportContactAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val ivProfile: ImageView = view.findViewById(R.id.ivContactImage)
         val tvName: TextView = view.findViewById(R.id.tvContactName)
         val tvRole: TextView = view.findViewById(R.id.tvContactRole)
         val tvOrg: TextView = view.findViewById(R.id.tvContactOrg)
@@ -46,10 +50,24 @@ class SupportContactAdapter(
             holder.tvOrg.visibility = View.GONE
         }
 
-        // Make sure the whole card itself is NOT clickable
-        holder.itemView.setOnClickListener(null)
+        // Load Profile Image into Card
+        val photoUrl = contact.profile_photo_url
+        if (!photoUrl.isNullOrEmpty() && photoUrl.lowercase() != "null") {
+            Glide.with(context)
+                .load(photoUrl)
+                .placeholder(R.drawable.ic_person)
+                .error(R.drawable.ic_person)
+                .into(holder.ivProfile)
+        } else {
+            holder.ivProfile.setImageResource(R.drawable.ic_person)
+        }
 
-        // Phone Button - Added literal "null" check
+        // ✅ Trigger the Modal when the card is clicked
+        holder.itemView.setOnClickListener {
+            onCardClick(contact)
+        }
+
+        // Action Buttons
         if (!contact.phone.isNullOrEmpty() && contact.phone.lowercase() != "null") {
             holder.btnCall.visibility = View.VISIBLE
             holder.btnCall.setOnClickListener {
@@ -64,7 +82,6 @@ class SupportContactAdapter(
             holder.btnCall.visibility = View.GONE
         }
 
-        // Email Button - Added literal "null" check
         if (!contact.email.isNullOrEmpty() && contact.email.lowercase() != "null") {
             holder.btnEmail.visibility = View.VISIBLE
             holder.btnEmail.setOnClickListener {
@@ -79,12 +96,11 @@ class SupportContactAdapter(
             holder.btnEmail.visibility = View.GONE
         }
 
-        // Facebook Button - Extracts string safely and checks for "null"
         val fbUrl = contact.facebook_url?.trim()
         if (!fbUrl.isNullOrEmpty() && fbUrl.lowercase() != "null") {
             holder.btnFacebook.visibility = View.VISIBLE
             holder.btnFacebook.setOnClickListener {
-                onFacebookClick(fbUrl) // Hand it off to GuidanceActivity
+                onFacebookClick(fbUrl)
             }
         } else {
             holder.btnFacebook.visibility = View.GONE

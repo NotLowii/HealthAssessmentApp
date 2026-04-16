@@ -84,9 +84,6 @@ class MainActivity : BaseActivity() {
                 setIconResource(android.R.drawable.ic_lock_power_off)
                 iconTint = ColorStateList.valueOf(Color.parseColor("#D32F2F"))
             }
-            // Hide the Guest Mode badge
-            binding.badgeGuestMode.visibility = View.GONE
-
         } else {
             // --- GUEST STATE ---
             binding.btnLogoutCustom.apply {
@@ -97,19 +94,19 @@ class MainActivity : BaseActivity() {
                 setIconResource(R.drawable.ic_login)
                 iconTint = ColorStateList.valueOf(Color.WHITE)
             }
-            // Show the Guest Mode badge
-            binding.badgeGuestMode.visibility = View.VISIBLE
         }
 
-        // Get the name if it exists, otherwise keep it null/empty
         val userName = if (userId != -1L) dbHelper.getUsername(userId) else null
 
+        // 1. The Big Header Text is ALWAYS just the greeting now
+        binding.welcomeText.text = getDynamicGreeting()
+
+        // 2. The Oval Badge is ALWAYS visible, but the text adapts
+        binding.badgeGuestMode.visibility = View.VISIBLE
         if (!userName.isNullOrEmpty()) {
-            // Show Greeting + Name (with newline)
-            binding.welcomeText.text = "${getDynamicGreeting()}\n$userName"
+            binding.tvUserBadgeText.text = userName.uppercase()
         } else {
-            // Show ONLY Greeting (no newline, no "Guest")
-            binding.welcomeText.text = getDynamicGreeting()
+            binding.tvUserBadgeText.text = "GUEST MODE"
         }
 
         // Update Navigation Drawer Header

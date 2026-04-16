@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/white"
+    android:paddingBottom="32dp">
+
+    <View
+        android:id="@+id/dragHandle"
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="12dp"
+        android:background="#CBD5E1"
+        android:elevation="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivDialogSitePhoto"
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:layout_marginTop="24dp"
+        android:background="#F8FAFC"
+        android:scaleType="centerCrop"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:background="#1A0F172A"
+        app:layout_constraintTop_toTopOf="@id/ivDialogSitePhoto" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cvProfileWrapper"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        app:cardCornerRadius="55dp"
+        app:cardElevation="8dp"
+        app:strokeColor="@android:color/white"
+        app:strokeWidth="4dp"
+        app:layout_constraintBottom_toBottomOf="@id/ivDialogSitePhoto"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivDialogSitePhoto">
+
+        <ImageView
+            android:id="@+id/ivDialogProfilePhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_person" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvDialogName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:text="Contact Name"
+        android:textColor="#0F172A"
+        android:textSize="24sp"
+        android:letterSpacing="-0.02"
+        app:layout_constraintTop_toBottomOf="@id/cvProfileWrapper" />
+
+    <TextView
+        android:id="@+id/tvDialogRole"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#EEF2FF"
+        android:fontFamily="sans-serif-bold"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
+        android:text="ROLE"
+        android:textColor="#4F46E5"
+        android:textSize="12sp"
+        android:letterSpacing="0.08"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvDialogName" />
+
+    <TextView
+        android:id="@+id/tvDialogOrg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="Organization Name"
+        android:textColor="#64748B"
+        android:textSize="14sp"
+        app:layout_constraintTop_toBottomOf="@id/tvDialogRole" />
+
+    <View
+        android:id="@+id/divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="24dp"
+        android:background="#F1F5F9"
+        app:layout_constraintTop_toBottomOf="@id/tvDialogOrg" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="24dp"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/divider">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:fontFamily="sans-serif-bold"
+            android:letterSpacing="0.05"
+            android:text="CONTACT INFORMATION"
+            android:textColor="#94A3B8"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvDialogPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:drawablePadding="16dp"
+            android:focusable="true"
+            android:paddingVertical="12dp"
+            android:text="+63 123 456 7890"
+            android:textColor="#1E293B"
+            android:textSize="16sp"
+            app:drawableStartCompat="@android:drawable/stat_sys_phone_call"
+            app:drawableTint="#10B981" />
+
+        <TextView
+            android:id="@+id/tvDialogEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:drawablePadding="16dp"
+            android:focusable="true"
+            android:paddingVertical="12dp"
+            android:text="email@example.com"
+            android:textColor="#1E293B"
+            android:textSize="16sp"
+            app:drawableStartCompat="@android:drawable/ic_dialog_email"
+            app:drawableTint="#3B82F6" />
+
+        <LinearLayout
+            android:id="@+id/tvDialogFacebook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="12dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="-4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/facebook_icon" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:text="Message on Facebook"
+                android:textColor="#1E293B"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvDialogAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="16dp"
+            android:paddingVertical="12dp"
+            android:text="123 Street Name, City"
+            android:textColor="#475569"
+            android:textSize="15sp"
+            app:drawableStartCompat="@android:drawable/ic_menu_mapmode"
+            app:drawableTint="#94A3B8" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

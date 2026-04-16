@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="24dp"
-    android:gravity="center">
+    android:gravity="center"
+    android:background="@drawable/bg_rounded_dialog">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="80dp"
