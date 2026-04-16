@@ -446,7 +446,8 @@ class SettingsActivity : BaseActivity() {
                 }
 
                 if (response.isSuccessful) {
-                    Toast.makeText(this@SettingsActivity, "Account deleted successfully", Toast.LENGTH_LONG).show()
+
+                    Toast.makeText(this@SettingsActivity, "Your account is on process to delete by admin.", Toast.LENGTH_LONG).show()
 
                     sessionManager.clearSession()
                     dbHelper.clearDatabase()
@@ -456,7 +457,7 @@ class SettingsActivity : BaseActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    Toast.makeText(this@SettingsActivity, "Failed to delete account", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@SettingsActivity, "Failed to request account deletion", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@SettingsActivity, "Network Error", Toast.LENGTH_SHORT).show()

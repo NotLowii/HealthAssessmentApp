@@ -160,21 +160,15 @@ class AuthActivity : AppCompatActivity() {
                         if (res.code() == 403) {
                             try {
                                 val json = JSONObject(errorBody ?: "{}")
-                                val msg = json.optString("message", "Verification Required")
-                                val emailFromServer = json.optString("email", "")
+                                val msg = json.optString("message", "Access Denied")
 
+                                // Just show the exact message from your Laravel API (e.g., Deactivated or Unverified)
                                 Toast.makeText(this@AuthActivity, msg, Toast.LENGTH_LONG).show()
 
-                                val verifyModal = VerifyOtpActivity().apply {
-                                    arguments = Bundle().apply {
-                                        putString("EMAIL", if (emailFromServer.isNotEmpty()) emailFromServer else loginInput)
-                                        putBoolean("RESET_MODE", false)
-                                    }
-                                }
-                                verifyModal.show(supportFragmentManager, "VerifyOtpModal")
+
 
                             } catch (e: Exception) {
-                                Toast.makeText(this@AuthActivity, "Account not verified.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(this@AuthActivity, "Access Denied.", Toast.LENGTH_LONG).show()
                             }
                         } else {
                             var msg = "Invalid Login Credentials"
