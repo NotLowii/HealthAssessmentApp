@@ -1,6 +1,7 @@
 package com.example.healthassessment.ui
 
 import android.animation.ObjectAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -8,6 +9,7 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.MotionEvent
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Toast
@@ -96,7 +98,49 @@ class AuthActivity : AppCompatActivity() {
         isLoginState = !isLoginState
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupLoginLogic() {
+        // Smart scrolling logic: Only scroll when typing, but allow button clicks anytime
+        binding.loginContainer.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_MOVE) {
+                val isTyping = binding.etLoginUsername.hasFocus() || binding.etLoginPassword.hasFocus()
+                return@setOnTouchListener !isTyping // Block the swipe if not typing
+            }
+            false // Let normal taps (like clicking the login button) pass through
+        }
+
+        // --- NEW CODE: Trick the ScrollView by adding invisible space when typing ---
+        val loginInnerLayout = binding.loginContainer.getChildAt(0) as View
+        val defaultPaddingBottom = loginInnerLayout.paddingBottom
+
+        val focusChangeListener = View.OnFocusChangeListener { _, _ ->
+            val isTyping = binding.etLoginUsername.hasFocus() || binding.etLoginPassword.hasFocus()
+
+            if (isTyping) {
+                // Inject ~300dp of fake space at the bottom so it has room to scroll
+                val extraSpace = (300 * resources.displayMetrics.density).toInt()
+                loginInnerLayout.setPadding(
+                    loginInnerLayout.paddingLeft,
+                    loginInnerLayout.paddingTop,
+                    loginInnerLayout.paddingRight,
+                    extraSpace
+                )
+            } else {
+                // Remove the fake space when they close the keyboard/stop typing
+                loginInnerLayout.setPadding(
+                    loginInnerLayout.paddingLeft,
+                    loginInnerLayout.paddingTop,
+                    loginInnerLayout.paddingRight,
+                    defaultPaddingBottom
+                )
+            }
+        }
+
+        // Apply the listener to both fields
+        binding.etLoginUsername.onFocusChangeListener = focusChangeListener
+        binding.etLoginPassword.onFocusChangeListener = focusChangeListener
+        // --- END NEW CODE ---
+
         binding.tvForgotPassword.setOnClickListener {
             val bottomSheet = ForgotPasswordActivity()
             bottomSheet.show(supportFragmentManager, "ForgotPassModal")
@@ -164,8 +208,6 @@ class AuthActivity : AppCompatActivity() {
 
                                 // Just show the exact message from your Laravel API (e.g., Deactivated or Unverified)
                                 Toast.makeText(this@AuthActivity, msg, Toast.LENGTH_LONG).show()
-
-
 
                             } catch (e: Exception) {
                                 Toast.makeText(this@AuthActivity, "Access Denied.", Toast.LENGTH_LONG).show()
