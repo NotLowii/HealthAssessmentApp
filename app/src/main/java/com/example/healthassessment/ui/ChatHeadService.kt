@@ -1,5 +1,6 @@
 package com.example.healthassessment.ui
 
+import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -21,10 +22,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.healthassessment.R
+import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.session.SessionManager
 import com.google.android.material.card.MaterialCardView
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -53,19 +53,17 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
 
     private lateinit var etMessage: EditText
     private lateinit var btnSendCard: View
-    private lateinit var progressCard: View
     private lateinit var recyclerView: RecyclerView
 
     private val messages = mutableListOf<ChatUiMessage>()
     private lateinit var adapter: ChatAdapter
     private val PREFS_NAME = "acc_chat_prefs"
-    private val KEY_HISTORY = "chat_history"
     private val KEY_SAVED_URL = "saved_rasa_url"
-    private val gson = Gson()
     private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
 
     private var isAiReplying = false
     private var typingJob: Job? = null
+    private var skeletonAnimator: ValueAnimator? = null // ✨ Native animation engine
 
     private var RASA_URL = "https://rasaprochatbot-production.up.railway.app/webhooks/rest/webhook"
     private var RASA_HEALTH_URL = "https://rasaprochatbot-production.up.railway.app/"
@@ -128,15 +126,13 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                     }
                     chatHeadView.visibility = View.VISIBLE
                     resetInactiveTimer()
-                    loadChatHistory()
+                    syncChatHistoryFromServer()
                 }
                 "SYNC_CHAT" -> {
-                    // ✨ THE FIX: When the app sends a sync signal (like during logout),
-                    // check if the user is still logged in. If not, kill the chathead.
                     if (sessionManager.getToken().isNullOrEmpty()) {
                         stopSelf()
                     } else {
-                        loadChatHistory()
+                        syncChatHistoryFromServer()
                     }
                 }
             }
@@ -151,7 +147,6 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
         themedContext = ContextThemeWrapper(this, R.style.Theme_HealthAssessment)
         sessionManager = SessionManager(this)
 
-        // ✨ AUTO-KILL ON START: If the user isn't logged in when the service starts, kill it immediately.
         if (sessionManager.getToken().isNullOrEmpty()) {
             stopSelf()
             return
@@ -205,19 +200,7 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
             applicationContext.registerReceiver(appSyncReceiver, filter)
         }
 
-        loadChatHistory()
-        if (messages.isEmpty()) {
-            checkBotStatus(showLoading = true)
-        } else {
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
-            RASA_HEALTH_URL = savedUrl
-            RASA_URL = "${savedUrl}webhooks/rest/webhook"
-            unlockChatUI()
-            scrollToBottom()
-            checkBotStatus(showLoading = false)
-        }
-
+        syncChatHistoryFromServer()
         resetInactiveTimer()
 
         uiHandler.postDelayed({
@@ -225,6 +208,29 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                 openChatWindow()
             }
         }, 200)
+    }
+
+    // ✨ AESTHETIC SKELETON LOADING ANIMATION (NATIVE)
+    private fun showLoadingSkeleton() {
+        val skeleton = floatingChatWindow.findViewById<View>(R.id.chatSkeleton)
+        floatingChatWindow.findViewById<View>(R.id.progressCard)?.visibility = View.GONE // Hide old spinner
+
+        skeleton?.visibility = View.VISIBLE
+        recyclerView.visibility = View.GONE
+
+        skeletonAnimator?.cancel()
+        skeletonAnimator = ObjectAnimator.ofFloat(skeleton, "alpha", 0.4f, 1.0f).apply {
+            duration = 700
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            start()
+        }
+    }
+
+    private fun hideLoadingSkeleton() {
+        skeletonAnimator?.cancel()
+        floatingChatWindow.findViewById<View>(R.id.chatSkeleton)?.visibility = View.GONE
+        recyclerView.visibility = View.VISIBLE
     }
 
     private fun setupWindowParams() {
@@ -381,7 +387,6 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
         btnSendCard = floatingChatWindow.findViewById(R.id.btnSendCard)
         etMessage = floatingChatWindow.findViewById(R.id.etChatMessage)
         recyclerView = floatingChatWindow.findViewById(R.id.recyclerViewChat)
-        progressCard = floatingChatWindow.findViewById(R.id.progressCard)
 
         adapter = ChatAdapter(messages, recyclerView, this)
         recyclerView.layoutManager = LinearLayoutManager(context)
@@ -428,11 +433,15 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
 
         menuClearChat?.setOnClickListener {
             dropdownMenu.visibility = View.GONE
-            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().remove(KEY_HISTORY).apply()
+            val token = sessionManager.getToken()
+            if (!token.isNullOrEmpty()) {
+                serviceScope.launch {
+                    try { RetrofitClient.api.clearChatbotHistory("Bearer $token") } catch (e: Exception) { }
+                }
+            }
             messages.clear()
             adapter.notifyDataSetChanged()
-            checkBotStatus(showLoading = true)
-            applicationContext.sendBroadcast(Intent("SYNC_CHAT").setPackage(packageName))
+            syncChatHistoryFromServer()
         }
 
         menuInfo?.setOnClickListener {
@@ -529,7 +538,6 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
     private fun openChatWindow() {
         if (isChatOpen) return
 
-        // SECURITY: Auto-kill and wipe if session is lost
         if (sessionManager.getToken().isNullOrEmpty()) {
             stopSelf()
             return
@@ -611,45 +619,112 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
 
     private fun sendMessage(userMessage: String) {
         if (isAiReplying) return
+
         if (messages.lastOrNull() !is ChatUiMessage.Text || (messages.last() as ChatUiMessage.Text).text != userMessage) {
             addMessageToUi(ChatUiMessage.Text(userMessage, true))
         }
+
         adapter.addMessage(ChatUiMessage.Loading)
         scrollToBottom()
         lockChatUI()
 
         serviceScope.launch {
-            try {
-                val studentId = sessionManager.getUserId().toString()
-                val json = JSONObject().apply { put("sender", studentId); put("message", userMessage) }
-                val body = json.toString().toRequestBody("application/json".toMediaType())
-                val request = Request.Builder().url(RASA_URL).post(body).build()
-                val response = client.newCall(request).execute()
-                val responseString = response.body?.string().orEmpty()
-
+            val token = sessionManager.getToken()
+            if (token.isNullOrEmpty()) {
                 withContext(Dispatchers.Main) {
-                    adapter.removeLoading(); unlockChatUI()
-                    if (!response.isSuccessful) { showBotMessage("ACC Care just went offline."); return@withContext }
-                    val responses = JSONArray(responseString)
-                    for (i in 0 until responses.length()) {
-                        val text = responses.getJSONObject(i).optString("text")
-                        if (text.isNotEmpty()) { messages.add(ChatUiMessage.Text(text, false)); adapter.notifyItemInserted(messages.size - 1) }
+                    adapter.removeLoading()
+                    unlockChatUI()
+                    showBotMessage("Please log in first.")
+                }
+                return@launch
+            }
+
+            val msgLower = userMessage.lowercase()
+            val assessmentKeywords = listOf("assessment", "result", "score", "result advice")
+            val isAskingAboutAssessment = assessmentKeywords.any { msgLower.contains(it) }
+
+            try {
+                if (isAskingAboutAssessment) {
+                    val response = RetrofitClient.api.askChatbot(
+                        "Bearer $token",
+                        com.example.healthassessment.data.network.dto.ChatbotAskRequest(userMessage)
+                    )
+
+                    withContext(Dispatchers.Main) {
+                        adapter.removeLoading()
+                        unlockChatUI()
+
+                        if (!response.isSuccessful) {
+                            showBotMessage("ACC Care is having trouble loading your assessment right now.")
+                            return@withContext
+                        }
+
+                        val botReply = response.body()?.data?.response.orEmpty()
+                        if (botReply.isBlank()) {
+                            showBotMessage("I couldn't generate a response right now. Please try again.")
+                            return@withContext
+                        }
+
+                        addMessageToUi(ChatUiMessage.Text(botReply, false))
+                        scrollToBottom()
                     }
-                    saveChatHistory()
-                    scrollToBottom()
+
+                } else {
+                    val studentId = sessionManager.getUserId().toString()
+                    val json = JSONObject().apply { put("sender", studentId); put("message", userMessage) }
+                    val body = json.toString().toRequestBody("application/json".toMediaType())
+                    val request = Request.Builder().url(RASA_URL).post(body).build()
+
+                    val response = client.newCall(request).execute()
+                    val responseString = response.body?.string().orEmpty()
+
+                    withContext(Dispatchers.Main) {
+                        adapter.removeLoading()
+                        unlockChatUI()
+
+                        if (!response.isSuccessful) {
+                            showBotMessage("ACC Care is unavailable right now.")
+                            return@withContext
+                        }
+
+                        val responses = JSONArray(responseString)
+                        var combinedRasaResponse = ""
+
+                        for (i in 0 until responses.length()) {
+                            val text = responses.getJSONObject(i).optString("text")
+                            if (text.isNotEmpty()) {
+                                addMessageToUi(ChatUiMessage.Text(text, false))
+                                combinedRasaResponse += if (combinedRasaResponse.isEmpty()) text else "\n\n$text"
+                            }
+                        }
+
+                        scrollToBottom()
+
+                        if (combinedRasaResponse.isNotEmpty()) {
+                            CoroutineScope(Dispatchers.IO).launch {
+                                try {
+                                    RetrofitClient.api.storeChatbotMessage(
+                                        "Bearer $token",
+                                        com.example.healthassessment.data.network.dto.ChatbotMessageRequest(userMessage, combinedRasaResponse)
+                                    )
+                                } catch (e: Exception) { }
+                            }
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     adapter.removeLoading()
                     unlockChatUI()
-                    showBotMessage("Connection lost.")
+                    showBotMessage("Connection lost: ${e.message}")
                 }
             }
         }
     }
 
     private fun checkBotStatus(showLoading: Boolean = true) {
-        if (showLoading) progressCard.visibility = View.VISIBLE
+        if (showLoading) showLoadingSkeleton()
+
         serviceScope.launch {
             try {
                 val token = sessionManager.getToken()
@@ -664,33 +739,23 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                     getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_SAVED_URL, RASA_HEALTH_URL).apply()
                 }
             } catch (e: Exception) { }
-            val isOnline = try { client.newCall(Request.Builder().url(RASA_HEALTH_URL).get().build()).execute().isSuccessful } catch (e: Exception) { false }
-            withContext(Dispatchers.Main) { progressCard.visibility = View.GONE; if (isOnline) setChatOnline() else setChatOffline() }
-        }
-    }
 
-    private fun setChatOnline() {
-        unlockChatUI()
-        if (messages.isEmpty()) {
-            addMessageToUi(ChatUiMessage.Text("Hi! I'm ACC Care. How can I help you today?", false))
-            val readyQuestions = listOf(
-                ChatOption("App Info", "What is this app about and what are its benefits?"),
-                ChatOption("Assessments", "What are the PHQ-9 and GAD-7 assessments?"),
-                ChatOption("Calm Down Steps", "Can you give me steps to calm down from stress?"),
-                ChatOption("Guidance Office", "How can I contact the ACC Guidance Office?")
-            )
-            addMessageToUi(ChatUiMessage.Options(readyQuestions))
+            val isOnline = try { client.newCall(Request.Builder().url(RASA_HEALTH_URL).get().build()).execute().isSuccessful } catch (e: Exception) { false }
+
+            withContext(Dispatchers.Main) {
+                hideLoadingSkeleton()
+                if (isOnline) unlockChatUI() else setChatOffline()
+            }
         }
     }
 
     private fun setChatOffline() {
-        if (messages.isEmpty()) addMessageToUi(ChatUiMessage.Text("ACC Care is currently offline.", false))
-        btnSendCard.isEnabled = false; etMessage.isEnabled = false; etMessage.hint = "System Unavailable"
+        btnSendCard.isEnabled = false; etMessage.isEnabled = false; etMessage.hint = "ACC Care is Offline"
     }
 
     private suspend fun showBotMessage(message: String) { withContext(Dispatchers.Main) { addMessageToUi(ChatUiMessage.Text(message, false)) } }
 
-    private fun addMessageToUi(message: ChatUiMessage) { adapter.addMessage(message); saveChatHistory() }
+    private fun addMessageToUi(message: ChatUiMessage) { adapter.addMessage(message) }
 
     private fun lockChatUI() {
         isAiReplying = true
@@ -735,29 +800,61 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
         if (!isAiReplying) sendMessage(option.payload)
     }
 
-    private fun saveChatHistory() {
-        val historyItems = messages.map { msg ->
-            when (msg) {
-                is ChatUiMessage.Text -> ChatHistoryItem("TEXT", msg.text, msg.isUser)
-                is ChatUiMessage.Options -> ChatHistoryItem("OPTIONS", "", false, msg.options)
-                is ChatUiMessage.Loading -> ChatHistoryItem("LOADING", "", false)
-            }
-        }.filter { it.type != "LOADING" }
-        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_HISTORY, gson.toJson(historyItems)).apply()
-        applicationContext.sendBroadcast(Intent("SYNC_CHAT").setPackage(packageName))
+    private fun setupInitialWelcomeScreen() {
+        if (messages.isEmpty()) {
+            messages.add(ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online. How can I help you today?", false))
+            val readyQuestions = listOf(
+                ChatOption("App Info", "What is this app about and what are its benefits?"),
+                ChatOption("Assessments", "What are the PHQ-9 and GAD-7 assessments?"),
+                ChatOption("My Result", "What is my assessment result and advice?"),
+                ChatOption("Calm Down Steps", "Can you give me steps to calm down from stress?"),
+                ChatOption("Guidance Office", "How can I contact the ACC Guidance Office?")
+            )
+            messages.add(ChatUiMessage.Options(readyQuestions))
+        }
     }
 
-    private fun loadChatHistory() {
-        val json = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_HISTORY, null)
-        if (json != null) {
-            val type = object : TypeToken<List<ChatHistoryItem>>() {}.type
-            val historyItems: List<ChatHistoryItem> = gson.fromJson(json, type)
-            messages.clear()
-            historyItems.forEach { item ->
-                if (item.type == "TEXT") messages.add(ChatUiMessage.Text(item.text, item.isUser))
-                else if (item.type == "OPTIONS" && item.options != null) messages.add(ChatUiMessage.Options(item.options))
+    private fun syncChatHistoryFromServer() {
+        val token = sessionManager.getToken()
+        if (token.isNullOrEmpty()) {
+            setupInitialWelcomeScreen()
+            return
+        }
+
+        showLoadingSkeleton()
+
+        serviceScope.launch {
+            try {
+                val response = RetrofitClient.api.getChatbotMessages("Bearer $token")
+                withContext(Dispatchers.Main) {
+                    messages.clear()
+                    setupInitialWelcomeScreen()
+
+                    if (response.isSuccessful && response.body() != null) {
+                        val serverMessages = response.body()!!.data.reversed()
+
+                        serverMessages.forEach { msg ->
+                            messages.add(ChatUiMessage.Text(msg.message, true))
+                            val botResponses = msg.response.split("\n\n")
+                            botResponses.forEach { botLine ->
+                                messages.add(ChatUiMessage.Text(botLine, false))
+                            }
+                        }
+                    }
+
+                    if (::adapter.isInitialized) {
+                        adapter.notifyDataSetChanged()
+                        scrollToBottom()
+                    }
+                    hideLoadingSkeleton()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    if (messages.isEmpty()) setupInitialWelcomeScreen()
+                    if (::adapter.isInitialized) adapter.notifyDataSetChanged()
+                    hideLoadingSkeleton()
+                }
             }
-            if (::adapter.isInitialized) { adapter.notifyDataSetChanged(); scrollToBottom() }
         }
     }
 
@@ -772,6 +869,4 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
         if (::floatingChatWindow.isInitialized) windowManager.removeView(floatingChatWindow)
         if (::closeTargetView.isInitialized) windowManager.removeView(closeTargetView)
     }
-
-    data class ChatHistoryItem(val type: String, val text: String, val isUser: Boolean, val options: List<ChatOption>? = null)
 }

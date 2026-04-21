@@ -9,6 +9,29 @@ import okhttp3.ResponseBody
 
 interface ApiService {
 
+    @POST("api/chatbot/ask")
+    suspend fun askChatbot(
+        @Header("Authorization") token: String,
+        @Body request: ChatbotAskRequest
+    ): Response<ChatbotAskApiResponse>
+
+
+    @POST("api/chatbot/messages")
+    suspend fun storeChatbotMessage(
+        @Header("Authorization") token: String,
+        @Body request: ChatbotMessageRequest
+    ): Response<ResponseBody>
+
+    @GET("api/chatbot/messages")
+    suspend fun getChatbotMessages(
+        @Header("Authorization") token: String
+    ): Response<ChatbotMessagePaginatedResponse>
+
+    @DELETE("api/chatbot/messages/clear-all/history")
+    suspend fun clearChatbotHistory(
+        @Header("Authorization") token: String
+    ): Response<ResponseBody>
+
     @POST("api/request-register-otp")
     suspend fun requestRegisterOtp(@Body request: RequestOtpRequest): Response<ResponseBody>
 
