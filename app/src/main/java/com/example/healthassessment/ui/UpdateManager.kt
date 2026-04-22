@@ -24,7 +24,6 @@ class UpdateManager(private val context: Context) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val client = OkHttpClient()
-                // ✨ ADDED CACHE BUSTER: Prevents GitHub from sending old cached data
                 val request = Request.Builder()
                     .url("$UPDATE_JSON_URL?t=${System.currentTimeMillis()}")
                     .build()

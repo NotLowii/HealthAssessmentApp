@@ -12,6 +12,8 @@ import android.text.TextUtils
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -31,7 +33,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
+class ChatActivity : BaseActivity() {
 
     private lateinit var binding: ActivityChatBinding
     private val messages = mutableListOf<ChatUiMessage>()
@@ -40,6 +42,7 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
     private val KEY_SAVED_URL = "saved_rasa_url"
 
     private var isAiReplying = false
+    private var isOptionsVisible = true
     private var skeletonAnimator: ValueAnimator? = null
 
     private var RASA_URL = "https://rasaprochatbot-production-44a4.up.railway.app/webhooks/rest/webhook"
@@ -70,10 +73,16 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         supportActionBar?.setDisplayShowTitleEnabled(false)
         binding.toolbarChat.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        adapter = ChatAdapter(messages, binding.recyclerViewChat, this)
+        adapter = ChatAdapter(messages, binding.recyclerViewChat)
         binding.recyclerViewChat.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewChat.adapter = adapter
 
+        // ✨ Default to Locked State until server verifies
+        binding.btnSend.isEnabled = false
+        binding.etChatMessage.isEnabled = false
+        binding.etChatMessage.hint = "Connecting..."
+
+        setupFloatingOptions()
         showDisclaimerDialog()
         verifyAccountStatus()
 
@@ -92,6 +101,60 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
             if (!TextUtils.isEmpty(text)) {
                 sendMessage(text!!)
                 binding.etChatMessage.text?.clear()
+            }
+        }
+    }
+
+    private fun setupFloatingOptions() {
+        // ✨ Hide the options immediately upon creation so they don't flash on screen
+        binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
+        binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
+
+        val container = binding.root.findViewById<LinearLayout>(R.id.optionsContainer)
+        val tvToggle = binding.root.findViewById<TextView>(R.id.tvToggleOptions)
+        val optionsScroll = binding.root.findViewById<View>(R.id.optionsScrollView)
+
+        container?.removeAllViews()
+
+        val readyQuestions = listOf(
+            ChatOption("App Info", "What is this app about and what are its benefits?"),
+            ChatOption("Assessments", "What are the PHQ-9 and GAD-7 assessments?"),
+            ChatOption("My Result", "What is my assessment result and advice?"),
+            ChatOption("Calm Down Steps", "Can you give me steps to calm down from stress?"),
+            ChatOption("Guidance Office", "How can I contact the ACC Guidance Office?")
+        )
+
+        readyQuestions.forEach { opt ->
+            val chip = com.google.android.material.chip.Chip(this).apply {
+                text = opt.label
+                isCheckable = false
+                isClickable = true
+                chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FFFFFF"))
+                setTextColor(android.graphics.Color.parseColor("#7B1FA2"))
+                chipStrokeWidth = 2f
+                chipStrokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#7B1FA2"))
+
+                setOnClickListener {
+                    if (!isAiReplying) sendMessage(opt.payload)
+                }
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(0, 0, 24, 0)
+            }
+            container?.addView(chip, params)
+        }
+
+        tvToggle?.setOnClickListener {
+            isOptionsVisible = !isOptionsVisible
+            if (isOptionsVisible) {
+                optionsScroll?.visibility = View.VISIBLE
+                tvToggle.text = "Hide Suggestions"
+            } else {
+                optionsScroll?.visibility = View.GONE
+                tvToggle.text = "Show Suggestions"
             }
         }
     }
@@ -219,7 +282,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                         val responses = JSONArray(responseString)
                         var combinedRasaResponse = ""
 
-                        // ✨ FIXED: Combine everything into one single message box first
                         for (i in 0 until responses.length()) {
                             val text = responses.getJSONObject(i).optString("text")
                             if (text.isNotEmpty()) {
@@ -227,7 +289,6 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                             }
                         }
 
-                        // ✨ FIXED: Add the unified bubble to the UI
                         if (combinedRasaResponse.isNotEmpty()) {
                             addMessageToUi(ChatUiMessage.Text(combinedRasaResponse, false))
                             scrollToBottom()
@@ -258,6 +319,16 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         binding.btnSend.isEnabled = false
         binding.etChatMessage.isEnabled = false
         binding.etChatMessage.hint = "ACC Care is typing..."
+
+        val container = binding.root.findViewById<LinearLayout>(R.id.optionsContainer)
+        container?.let {
+            for (i in 0 until it.childCount) {
+                val chip = it.getChildAt(i)
+                chip.isEnabled = false
+                chip.isClickable = false
+                chip.alpha = 0.5f
+            }
+        }
     }
 
     private fun unlockChatUI() {
@@ -265,6 +336,21 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         binding.btnSend.isEnabled = true
         binding.etChatMessage.isEnabled = true
         binding.etChatMessage.hint = "Type a message..."
+
+        binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.VISIBLE
+        if (isOptionsVisible) {
+            binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.VISIBLE
+        }
+
+        val container = binding.root.findViewById<LinearLayout>(R.id.optionsContainer)
+        container?.let {
+            for (i in 0 until it.childCount) {
+                val chip = it.getChildAt(i)
+                chip.isEnabled = true
+                chip.isClickable = true
+                chip.alpha = 1.0f
+            }
+        }
     }
 
     private fun checkBotStatus(showLoading: Boolean = true) {
@@ -301,7 +387,17 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
 
             withContext(Dispatchers.Main) {
                 if (showLoading) hideLoadingSkeleton()
-                if (isOnline) unlockChatUI() else setChatOffline()
+                if (isOnline) {
+                    // ✨ Convert "Connecting" bubble to "Online" bubble
+                    val idx = messages.indexOfFirst { it is ChatUiMessage.Text && it.text.contains("Establishing a secure connection") }
+                    if (idx != -1) {
+                        messages[idx] = ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online. How can I help you today?", false)
+                        if (::adapter.isInitialized) adapter.notifyItemChanged(idx)
+                    }
+                    unlockChatUI()
+                } else {
+                    setChatOffline()
+                }
             }
         }
     }
@@ -310,6 +406,19 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         binding.btnSend.isEnabled = false
         binding.etChatMessage.isEnabled = false
         binding.etChatMessage.hint = "ACC Care is Offline"
+
+        binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
+        binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
+
+        // ✨ Convert "Connecting" bubble to "Offline" bubble
+        val idx = messages.indexOfFirst { it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Online")) }
+        if (idx != -1) {
+            messages[idx] = ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false)
+            if (::adapter.isInitialized) adapter.notifyItemChanged(idx)
+        } else if (messages.isEmpty()) {
+            messages.add(ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false))
+            if (::adapter.isInitialized) adapter.notifyItemInserted(0)
+        }
     }
 
     private suspend fun showBotMessage(message: String) {
@@ -320,6 +429,13 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         adapter.addMessage(message)
     }
 
+    // ✨ Modified to display a "Connecting" state initially
+    private fun setupInitialWelcomeScreen() {
+        if (messages.isEmpty()) {
+            messages.add(ChatUiMessage.Text("Establishing a secure connection...", false))
+        }
+    }
+
     private fun syncChatHistoryFromServer() {
         val token = sessionManager.getToken()
         if (token.isNullOrEmpty()) {
@@ -328,19 +444,18 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
         }
 
         showLoadingSkeleton()
+        setupInitialWelcomeScreen()
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val response = RetrofitClient.api.getChatbotMessages("Bearer $token")
                 withContext(Dispatchers.Main) {
-                    messages.clear()
-                    setupInitialWelcomeScreen()
-
-                    if (response.isSuccessful && response.body() != null) {
+                    // ✨ ONLY clear history if actual database history exists
+                    if (response.isSuccessful && response.body() != null && response.body()!!.data.isNotEmpty()) {
+                        messages.clear()
                         val serverMessages = response.body()!!.data.reversed()
                         serverMessages.forEach { msg ->
-                            messages.add(ChatUiMessage.Text(msg.message, true)) // User message
-                            // ✨ FIXED: Display the AI response as one solid bubble without splitting
+                            messages.add(ChatUiMessage.Text(msg.message, true))
                             messages.add(ChatUiMessage.Text(msg.response, false))
                         }
                     }
@@ -353,31 +468,11 @@ class ChatActivity : BaseActivity(), ChatAdapter.OptionClickListener {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    if (messages.isEmpty()) setupInitialWelcomeScreen()
                     if (::adapter.isInitialized) adapter.notifyDataSetChanged()
                     hideLoadingSkeleton()
                 }
             }
         }
-    }
-
-    private fun setupInitialWelcomeScreen() {
-        if (messages.isEmpty()) {
-            messages.add(ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online. How can I help you today?", false))
-            val readyQuestions = listOf(
-                ChatOption("App Info", "What is this app about and what are its benefits?"),
-                ChatOption("Assessments", "What are the PHQ-9 and GAD-7 assessments?"),
-                ChatOption("My Result", "What is my assessment result and advice?"),
-                ChatOption("Calm Down Steps", "Can you give me steps to calm down from stress?"),
-                ChatOption("Guidance Office", "How can I contact the ACC Guidance Office?")
-            )
-            messages.add(ChatUiMessage.Options(readyQuestions))
-        }
-    }
-
-    override fun onOptionClicked(option: ChatOption) {
-        if (isAiReplying) return
-        sendMessage(option.payload)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
