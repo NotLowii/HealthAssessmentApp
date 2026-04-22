@@ -51,7 +51,7 @@ class HistoryAdapter(
         holder.binding.tvSeverity.setTextColor(color)
         holder.binding.viewStatusIndicator.setBackgroundColor(color)
 
-        // ✅ Button Click Listeners
+        // Button Click Listeners
         holder.binding.btnDeleteRecord.setOnClickListener { onDeleteClick(item) }
         holder.itemView.setOnClickListener { onClick(item) }
     }

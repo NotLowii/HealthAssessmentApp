@@ -12,6 +12,7 @@ import android.text.TextUtils
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -77,7 +78,6 @@ class ChatActivity : BaseActivity() {
         binding.recyclerViewChat.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewChat.adapter = adapter
 
-        // ✨ Default to Locked State until server verifies
         binding.btnSend.isEnabled = false
         binding.etChatMessage.isEnabled = false
         binding.etChatMessage.hint = "Connecting..."
@@ -85,6 +85,14 @@ class ChatActivity : BaseActivity() {
         setupFloatingOptions()
         showDisclaimerDialog()
         verifyAccountStatus()
+
+        binding.root.findViewById<ImageView>(R.id.btnRefreshChat)?.setOnClickListener {
+            if (!isAiReplying) {
+                retryConnection()
+            } else {
+                Toast.makeText(this, "Please wait for ACC Care to finish typing.", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         var savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
@@ -105,8 +113,30 @@ class ChatActivity : BaseActivity() {
         }
     }
 
+    private fun retryConnection() {
+        binding.btnSend.isEnabled = false
+        binding.etChatMessage.isEnabled = false
+        binding.etChatMessage.hint = "Connecting..."
+
+        binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
+        binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
+
+        // ✨ Included "Internet" so it correctly replaces the No Internet message on retry
+        val idx = messages.indexOfFirst {
+            it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Online", ignoreCase = true) || it.text.contains("offline", ignoreCase = true) || it.text.contains("Internet", ignoreCase = true))
+        }
+        if (idx != -1) {
+            messages[idx] = ChatUiMessage.Text("Establishing a secure connection...", false)
+            if (::adapter.isInitialized) adapter.notifyItemChanged(idx)
+        } else if (messages.isEmpty()) {
+            setupInitialWelcomeScreen()
+            if (::adapter.isInitialized) adapter.notifyItemInserted(0)
+        }
+
+        checkBotStatus(showLoading = true)
+    }
+
     private fun setupFloatingOptions() {
-        // ✨ Hide the options immediately upon creation so they don't flash on screen
         binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
         binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
 
@@ -274,8 +304,7 @@ class ChatActivity : BaseActivity() {
                         unlockChatUI()
 
                         if (!response.isSuccessful) {
-                            val code = response.code
-                            showBotMessage("Rasa Error $code! Railway rejected the message.\nURL Used: $RASA_URL")
+                            showBotMessage("I am currently experiencing connection issues. Please try again later.")
                             return@withContext
                         }
 
@@ -308,7 +337,11 @@ class ChatActivity : BaseActivity() {
                 withContext(Dispatchers.Main) {
                     adapter.removeLoading()
                     unlockChatUI()
-                    showBotMessage("Connection lost: ${e.message}")
+                    if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                        showBotMessage("No Internet Connection. Please check your network and try again.")
+                    } else {
+                        showBotMessage("Something went wrong. Please try again.")
+                    }
                 }
             }
         }
@@ -380,43 +413,65 @@ class ChatActivity : BaseActivity() {
                 }
             } catch (e: Exception) { }
 
+            // ✨ NEW: Dynamically checks if it's a server error or a user internet error
+            var offlineReason = ""
             val isOnline = try {
                 val response = client.newCall(Request.Builder().url(RASA_HEALTH_URL).get().build()).execute()
-                response.isSuccessful && response.body?.string()?.contains("Rasa", ignoreCase = true) == true
-            } catch (e: Exception) { false }
+                if (response.isSuccessful && response.body?.string()?.contains("Rasa", ignoreCase = true) == true) {
+                    true
+                } else {
+                    offlineReason = "ACC Care is currently offline. Please try again later."
+                    false
+                }
+            } catch (e: Exception) {
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                    offlineReason = "No Internet Connection. Please check your network and try again."
+                } else {
+                    offlineReason = "ACC Care is currently offline. Please try again later."
+                }
+                false
+            }
 
             withContext(Dispatchers.Main) {
                 if (showLoading) hideLoadingSkeleton()
                 if (isOnline) {
-                    // ✨ Convert "Connecting" bubble to "Online" bubble
-                    val idx = messages.indexOfFirst { it is ChatUiMessage.Text && it.text.contains("Establishing a secure connection") }
+                    val idx = messages.indexOfFirst { it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Internet", ignoreCase = true)) }
                     if (idx != -1) {
                         messages[idx] = ChatUiMessage.Text("Hi! I'm ACC Care. I am currently Online. How can I help you today?", false)
                         if (::adapter.isInitialized) adapter.notifyItemChanged(idx)
                     }
                     unlockChatUI()
                 } else {
-                    setChatOffline()
+                    setChatOffline(offlineReason)
                 }
             }
         }
     }
 
-    private fun setChatOffline() {
+    // ✨ NEW: Accepts the specific offline reason string
+    private fun setChatOffline(reason: String) {
         binding.btnSend.isEnabled = false
         binding.etChatMessage.isEnabled = false
-        binding.etChatMessage.hint = "ACC Care is Offline"
+
+        // Updates the hint field based on the reason
+        if (reason.contains("Internet", ignoreCase = true)) {
+            binding.etChatMessage.hint = "No Internet Connection"
+        } else {
+            binding.etChatMessage.hint = "ACC Care is Offline"
+        }
 
         binding.root.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
         binding.root.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
 
-        // ✨ Convert "Connecting" bubble to "Offline" bubble
-        val idx = messages.indexOfFirst { it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Online")) }
+        // Safely replaces the connecting/online bubble with the exact error message
+        val idx = messages.indexOfFirst {
+            it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Online", ignoreCase = true) || it.text.contains("offline", ignoreCase = true) || it.text.contains("Internet", ignoreCase = true))
+        }
         if (idx != -1) {
-            messages[idx] = ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false)
+            messages[idx] = ChatUiMessage.Text(reason, false)
             if (::adapter.isInitialized) adapter.notifyItemChanged(idx)
         } else if (messages.isEmpty()) {
-            messages.add(ChatUiMessage.Text("ACC Care is currently offline. Please try again later.", false))
+            messages.add(ChatUiMessage.Text(reason, false))
             if (::adapter.isInitialized) adapter.notifyItemInserted(0)
         }
     }
@@ -429,7 +484,6 @@ class ChatActivity : BaseActivity() {
         adapter.addMessage(message)
     }
 
-    // ✨ Modified to display a "Connecting" state initially
     private fun setupInitialWelcomeScreen() {
         if (messages.isEmpty()) {
             messages.add(ChatUiMessage.Text("Establishing a secure connection...", false))
@@ -450,10 +504,10 @@ class ChatActivity : BaseActivity() {
             try {
                 val response = RetrofitClient.api.getChatbotMessages("Bearer $token")
                 withContext(Dispatchers.Main) {
-                    // ✨ ONLY clear history if actual database history exists
                     if (response.isSuccessful && response.body() != null && response.body()!!.data.isNotEmpty()) {
                         messages.clear()
                         val serverMessages = response.body()!!.data.reversed()
+
                         serverMessages.forEach { msg ->
                             messages.add(ChatUiMessage.Text(msg.message, true))
                             messages.add(ChatUiMessage.Text(msg.response, false))
@@ -502,7 +556,7 @@ class ChatActivity : BaseActivity() {
                 }
                 messages.clear()
                 adapter.notifyDataSetChanged()
-                syncChatHistoryFromServer()
+                retryConnection()
                 sendBroadcast(Intent("SYNC_CHAT"))
                 true
             }

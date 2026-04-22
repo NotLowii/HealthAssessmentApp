@@ -75,10 +75,15 @@ class GuidanceActivity : AppCompatActivity() {
                     )
 
                 } else {
-                    Toast.makeText(this@GuidanceActivity, "Server Error: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@GuidanceActivity, "Server Error: Unable to load contacts.", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@GuidanceActivity, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                // ✨ PROFESSIONAL OFFLINE CHECK
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                    Toast.makeText(this@GuidanceActivity, "No Internet Connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this@GuidanceActivity, "Something went wrong. Please try again later.", Toast.LENGTH_LONG).show()
+                }
             } finally {
                 binding.pbLoading.visibility = View.GONE
             }

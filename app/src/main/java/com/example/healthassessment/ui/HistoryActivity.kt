@@ -185,7 +185,12 @@ class HistoryActivity : BaseActivity() {
                     Toast.makeText(this@HistoryActivity, "Failed to load history", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@HistoryActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                // ✨ PROFESSIONAL OFFLINE CHECK
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                    Toast.makeText(this@HistoryActivity, "No Internet Connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this@HistoryActivity, "Something went wrong. Please try again later.", Toast.LENGTH_LONG).show()
+                }
             } finally {
                 binding.progressBarHistory.visibility = View.GONE
             }
@@ -243,7 +248,12 @@ class HistoryActivity : BaseActivity() {
                     Toast.makeText(this@HistoryActivity, "Failed to clear history", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@HistoryActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                // ✨ PROFESSIONAL OFFLINE CHECK
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                    Toast.makeText(this@HistoryActivity, "No Internet Connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this@HistoryActivity, "Something went wrong. Please try again later.", Toast.LENGTH_LONG).show()
+                }
             } finally {
                 binding.progressBarHistory.visibility = View.GONE
             }
@@ -268,7 +278,12 @@ class HistoryActivity : BaseActivity() {
                     fetchHistory()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@HistoryActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                // ✨ PROFESSIONAL OFFLINE CHECK
+                if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.SocketTimeoutException) {
+                    Toast.makeText(this@HistoryActivity, "No Internet Connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(this@HistoryActivity, "Something went wrong. Please try again later.", Toast.LENGTH_LONG).show()
+                }
                 fetchHistory()
             } finally {
                 binding.progressBarHistory.visibility = View.GONE
