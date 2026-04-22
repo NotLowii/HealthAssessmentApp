@@ -234,7 +234,6 @@ class ChatHeadService : Service() {
         floatingChatWindow.findViewById<View>(R.id.tvToggleOptions)?.visibility = View.GONE
         floatingChatWindow.findViewById<View>(R.id.optionsScrollView)?.visibility = View.GONE
 
-        // ✨ Included "Internet" so it correctly replaces the No Internet message on retry
         val idx = messages.indexOfFirst {
             it is ChatUiMessage.Text && (it.text.contains("Establishing a secure connection") || it.text.contains("Online", ignoreCase = true) || it.text.contains("offline", ignoreCase = true) || it.text.contains("Internet", ignoreCase = true))
         }
@@ -743,9 +742,46 @@ class ChatHeadService : Service() {
                 return@launch
             }
 
-            val msgLower = userMessage.lowercase()
-            val assessmentKeywords = listOf("assessment", "result", "score", "result advice")
-            val isAskingAboutAssessment = assessmentKeywords.any { msgLower.contains(it) }
+
+            val msgLower = userMessage.lowercase().trim()
+            val specificTriggers = listOf(
+                // English
+                "what is my assessment result", "what is my score", "whats my score", "what's my score",
+                "show my score", "show my result", "provide my assessment score", "know my result",
+                "drop my score", "what did i get", "score reveal", "gimme my score",
+                "what is my assessment result?", "what is my score?", "whats my score?", "what's my score?",
+                "show my score?", "show my result?", "provide my assessment score?", "know my result?",
+                "drop my score?", "what did i get?", "score reveal?", "gimme my score?",
+
+                // Tagalog
+                "ano ang resulta ng assessment", "ano ang resulta ko", "ano ang score ko", "ano aking marka",
+                "malaman ang aking iskor", "patingin ng score ko", "patingin ng result ko", "ilan nakuha ko",
+                "ilan score ko", "ano nakuha ko sa assessment", "resulta ko nga", "score ko nga",
+                "ano ang resulta ng assessment?", "ano ang resulta ko?", "ano ang score ko?", "ano aking marka?",
+                "malaman ang aking iskor?", "patingin ng score ko?", "patingin ng result ko?", "ilan nakuha ko?",
+                "ilan score ko?", "ano nakuha ko sa assessment?", "resulta ko nga?", "score ko nga?",
+
+                // Bisaya
+                "unsa ang resulta sa akong assessment", "unsa akong resulta", "unsa akong score",
+                "ipakita ang akong iskor", "pilay score nako", "pilay nakuha nako", "pila akong score",
+                "akoang resulta", "tan aw kos akong score", "unsa akong nakuha",
+                "unsa ang resulta sa akong assessment?", "unsa akong resulta?", "unsa akong score?",
+                "ipakita ang akong iskor?", "pilay score nako?", "pilay nakuha nako?", "pila akong score?",
+                "akoang resulta?", "tan aw kos akong score?", "unsa akong nakuha?",
+
+                // Waray
+                "ano it resulta hit akon assessment", "ano it akon resulta", "ano it akon score",
+                "mahibaroan it akon score", "pira it akon score", "pira it akon nakuha", "pakita daw hit akon score",
+                "ano it resulta hit akon assessment?", "ano it akon resulta?", "ano it akon score?",
+                "mahibaroan it akon score?", "pira it akon score?", "pira it akon nakuha?", "pakita daw hit akon score?"
+            )
+
+            // Extremely Strict Check: Will ONLY fire on direct matches or if the sentence contains the specific phrase
+            val isAskingAboutAssessment = userMessage == "What is my assessment result and advice?" ||
+                    specificTriggers.any { msgLower.contains(it) } ||
+                    msgLower == "my result" || msgLower == "my score" ||
+                    msgLower == "resulta ko" || msgLower == "akong resulta" || msgLower == "akon resulta" ||
+                    msgLower == "score ko"
 
             try {
                 if (isAskingAboutAssessment) {
