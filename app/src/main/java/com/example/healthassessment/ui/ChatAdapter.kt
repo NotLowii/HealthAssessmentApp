@@ -9,6 +9,7 @@ import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.text.HtmlCompat // ✨ Added HTML import
 import androidx.recyclerview.widget.RecyclerView
 import com.example.healthassessment.R
 import com.google.android.material.button.MaterialButton
@@ -81,7 +82,16 @@ class ChatAdapter(
         private val tv: TextView = itemView.findViewById(R.id.tvMessage)
 
         fun bind(text: String) {
-            tv.text = text
+            // ✨ 1. Find **text** and replace it with HTML <b>text</b>
+            // ✨ 2. Keep spacing perfect by changing \n to HTML line breaks <br>
+            val htmlText = text
+                .replace(Regex("\\*\\*(.*?)\\*\\*"), "<b>$1</b>")
+                .replace("\n", "<br>")
+
+            // ✨ Tell the TextView to read the HTML tags and render them properly
+            tv.text = HtmlCompat.fromHtml(htmlText, HtmlCompat.FROM_HTML_MODE_LEGACY)
+
+            // Keep the link clicking ability!
             Linkify.addLinks(tv, Linkify.WEB_URLS)
             tv.movementMethod = LinkMovementMethod.getInstance()
         }

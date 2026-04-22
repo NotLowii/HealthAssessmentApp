@@ -63,10 +63,10 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
 
     private var isAiReplying = false
     private var typingJob: Job? = null
-    private var skeletonAnimator: ValueAnimator? = null // ✨ Native animation engine
+    private var skeletonAnimator: ValueAnimator? = null
 
-    private var RASA_URL = "https://rasaprochatbot-production.up.railway.app/webhooks/rest/webhook"
-    private var RASA_HEALTH_URL = "https://rasaprochatbot-production.up.railway.app/"
+    private var RASA_URL = "https://rasaprochatbot-production-44a4.up.railway.app/webhooks/rest/webhook"
+    private var RASA_HEALTH_URL = "https://rasaprochatbot-production-44a4.up.railway.app/"
 
     private val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -127,12 +127,14 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                     chatHeadView.visibility = View.VISIBLE
                     resetInactiveTimer()
                     syncChatHistoryFromServer()
+                    checkBotStatus(showLoading = false)
                 }
                 "SYNC_CHAT" -> {
                     if (sessionManager.getToken().isNullOrEmpty()) {
                         stopSelf()
                     } else {
                         syncChatHistoryFromServer()
+                        checkBotStatus(showLoading = false)
                     }
                 }
             }
@@ -200,7 +202,16 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
             applicationContext.registerReceiver(appSyncReceiver, filter)
         }
 
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        var savedUrl = prefs.getString(KEY_SAVED_URL, RASA_HEALTH_URL)!!
+        if (savedUrl.contains("/webhooks/rest/webhook")) {
+            savedUrl = savedUrl.substringBefore("/webhooks/rest/webhook")
+        }
+        RASA_HEALTH_URL = if (savedUrl.endsWith("/")) savedUrl else "$savedUrl/"
+        RASA_URL = "${RASA_HEALTH_URL}webhooks/rest/webhook"
+
         syncChatHistoryFromServer()
+        checkBotStatus(showLoading = false)
         resetInactiveTimer()
 
         uiHandler.postDelayed({
@@ -210,10 +221,9 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
         }, 200)
     }
 
-    // ✨ AESTHETIC SKELETON LOADING ANIMATION (NATIVE)
     private fun showLoadingSkeleton() {
         val skeleton = floatingChatWindow.findViewById<View>(R.id.chatSkeleton)
-        floatingChatWindow.findViewById<View>(R.id.progressCard)?.visibility = View.GONE // Hide old spinner
+        floatingChatWindow.findViewById<View>(R.id.progressCard)?.visibility = View.GONE
 
         skeleton?.visibility = View.VISIBLE
         recyclerView.visibility = View.GONE
@@ -683,24 +693,27 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                         unlockChatUI()
 
                         if (!response.isSuccessful) {
-                            showBotMessage("ACC Care is unavailable right now.")
+                            val code = response.code
+                            showBotMessage("Rasa Error $code! Railway rejected the message.\nURL Used: $RASA_URL")
                             return@withContext
                         }
 
                         val responses = JSONArray(responseString)
                         var combinedRasaResponse = ""
 
+                        // ✨ FIXED: Combine everything into one single message box first
                         for (i in 0 until responses.length()) {
                             val text = responses.getJSONObject(i).optString("text")
                             if (text.isNotEmpty()) {
-                                addMessageToUi(ChatUiMessage.Text(text, false))
                                 combinedRasaResponse += if (combinedRasaResponse.isEmpty()) text else "\n\n$text"
                             }
                         }
 
-                        scrollToBottom()
-
+                        // ✨ FIXED: Add the unified bubble to the UI
                         if (combinedRasaResponse.isNotEmpty()) {
+                            addMessageToUi(ChatUiMessage.Text(combinedRasaResponse, false))
+                            scrollToBottom()
+
                             CoroutineScope(Dispatchers.IO).launch {
                                 try {
                                     RetrofitClient.api.storeChatbotMessage(
@@ -733,17 +746,27 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                 val configResponse = client.newCall(requestBuilder.build()).execute()
                 if (configResponse.isSuccessful) {
                     val json = JSONObject(configResponse.body?.string().orEmpty())
-                    val dynamicUrl = json.getString("rasa_url")
+                    var dynamicUrl = json.getString("rasa_url")
+
+                    if (dynamicUrl.contains("/webhooks/rest/webhook")) {
+                        dynamicUrl = dynamicUrl.substringBefore("/webhooks/rest/webhook")
+                    }
+
                     RASA_HEALTH_URL = if (dynamicUrl.endsWith("/")) dynamicUrl else "$dynamicUrl/"
                     RASA_URL = "${RASA_HEALTH_URL}webhooks/rest/webhook"
-                    getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putString(KEY_SAVED_URL, RASA_HEALTH_URL).apply()
+
+                    val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    prefs.edit().putString(KEY_SAVED_URL, RASA_HEALTH_URL).apply()
                 }
             } catch (e: Exception) { }
 
-            val isOnline = try { client.newCall(Request.Builder().url(RASA_HEALTH_URL).get().build()).execute().isSuccessful } catch (e: Exception) { false }
+            val isOnline = try {
+                val response = client.newCall(Request.Builder().url(RASA_HEALTH_URL).get().build()).execute()
+                response.isSuccessful && response.body?.string()?.contains("Rasa", ignoreCase = true) == true
+            } catch (e: Exception) { false }
 
             withContext(Dispatchers.Main) {
-                hideLoadingSkeleton()
+                if (showLoading) hideLoadingSkeleton()
                 if (isOnline) unlockChatUI() else setChatOffline()
             }
         }
@@ -823,7 +846,7 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
 
         showLoadingSkeleton()
 
-        serviceScope.launch {
+        CoroutineScope(Dispatchers.IO).launch {
             try {
                 val response = RetrofitClient.api.getChatbotMessages("Bearer $token")
                 withContext(Dispatchers.Main) {
@@ -834,11 +857,9 @@ class ChatHeadService : Service(), ChatAdapter.OptionClickListener {
                         val serverMessages = response.body()!!.data.reversed()
 
                         serverMessages.forEach { msg ->
-                            messages.add(ChatUiMessage.Text(msg.message, true))
-                            val botResponses = msg.response.split("\n\n")
-                            botResponses.forEach { botLine ->
-                                messages.add(ChatUiMessage.Text(botLine, false))
-                            }
+                            messages.add(ChatUiMessage.Text(msg.message, true)) // User message
+                            // ✨ FIXED: Display the AI response as one solid bubble without splitting
+                            messages.add(ChatUiMessage.Text(msg.response, false))
                         }
                     }
 
