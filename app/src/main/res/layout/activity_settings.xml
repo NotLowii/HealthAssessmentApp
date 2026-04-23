@@ -75,7 +75,7 @@
                         android:layout_height="96dp"
                         android:background="@android:color/white"
                         android:scaleType="centerCrop"
-                        android:src="@mipmap/ic_launcher"
+                        android:src="@drawable/mylogo"
                         android:padding="4dp"
                         app:strokeColor="@color/purple_700"
                         app:strokeWidth="2dp"

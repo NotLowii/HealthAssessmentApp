@@ -80,7 +80,8 @@
                                             <option name="values">
                                               <map>
                                                 <entry key="color" value="000000" />
-                                                <entry key="imagePath" value="C:\Users\cabar\Documents\logo-videos\logo_green.png" />
+                                                <entry key="imagePath" value="C:\Users\cabar\Documents\Photo_Logo\mylogo.png" />
+                                                <entry key="scalingPercent" value="60" />
                                               </map>
                                             </option>
                                           </PersistentState>

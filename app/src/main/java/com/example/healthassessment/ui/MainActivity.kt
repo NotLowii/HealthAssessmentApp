@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen // ✨ NEW: Splash Screen Import
 import androidx.core.view.GravityCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
@@ -34,6 +35,9 @@ class MainActivity : BaseActivity() {
     private lateinit var dbHelper: DatabaseHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // ✨ NEW: This MUST be called before super.onCreate() to trigger the aesthetic animation
+        val splashScreen = installSplashScreen()
+
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
