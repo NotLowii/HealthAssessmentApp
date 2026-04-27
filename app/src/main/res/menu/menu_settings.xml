@@ -5,9 +5,16 @@
     <item
         android:id="@+id/action_about_app"
         android:title="About"
-        app:showAsAction="never" /> <item
-    android:id="@+id/action_feedback"
-    android:title="Feedback"
-    app:showAsAction="never" />
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_feedback"
+        android:title="Feedback"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_request_deletion"
+        android:title="Request Account Deletion"
+        app:showAsAction="never" />
 
 </menu>

@@ -308,21 +308,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeleteAccount"
-                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="48dp"
-                android:text="Delete Account"
-                android:textColor="#D32F2F"
-                android:fontFamily="sans-serif-bold"
-                android:textSize="16sp"
-                android:textAllCaps="false"
-                app:backgroundTint="#FFEBEE"
-                app:cornerRadius="20dp"
-                app:rippleColor="#20D32F2F" />
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

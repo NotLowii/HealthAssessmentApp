@@ -19,9 +19,6 @@ import androidx.appcompat.app.AppCompatActivity
 
 import com.example.healthassessment.R
 
-
-
-
 import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.data.network.dto.RequestOtpRequest
@@ -67,9 +64,7 @@ class SettingsActivity : BaseActivity() {
             showEditProfileModal()
         }
 
-        binding.btnDeleteAccount.setOnClickListener {
-            showDeleteAccountModal()
-        }
+        // Removed binding.btnDeleteAccount.setOnClickListener here
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -85,6 +80,11 @@ class SettingsActivity : BaseActivity() {
             }
             R.id.action_feedback -> {
                 startActivity(Intent(this, FeedbackActivity::class.java))
+                true
+            }
+            // Added menu action for Request Deletion
+            R.id.action_request_deletion -> {
+                showDeleteAccountModal()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -145,8 +145,10 @@ class SettingsActivity : BaseActivity() {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
-        dialog.findViewById<TextView>(R.id.tvDialogTitle).text = "Delete Account"
-        dialog.findViewById<TextView>(R.id.tvDialogMessage).text = "Are you sure you want to permanently delete your account? This will erase your data and cannot be undone."
+        // Dynamically override XML defaults for Account Deletion
+        dialog.findViewById<TextView>(R.id.tvDialogTitle).text = "Request Deletion"
+        dialog.findViewById<TextView>(R.id.tvDialogMessage).text = "Are you sure you want to request account deletion? Your data will be archived and removed from active use."
+        dialog.findViewById<MaterialButton>(R.id.btnConfirmDelete).text = "Request"
 
         dialog.findViewById<MaterialButton>(R.id.btnCancel).setOnClickListener {
             dialog.dismiss()

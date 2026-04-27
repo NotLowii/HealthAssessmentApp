@@ -15,29 +15,15 @@
     <string name="button_send">Send</string>
     <string name="assessment_intro">! Please answer the following questions to assess your mental health. Select how often you have been bothered by each problem over the last two weeks.</string>
     <string name="consent_text">
-        By using this application, you are being asked to provide your informed consent.
-        This app is designed to administer mental health self-assessment questionnaires
-        to help you better understand symptoms related
-        to anxiety and depression.\n\n
+        By using ACC Care, an academic capstone project, you are being asked to provide your informed consent. This app administers the PHQ-9 and GAD-7 self-assessment questionnaires to help you better understand trends related to anxiety and depression.\n\n
 
-        The information you provide will be collected and stored
-        securely on your device for the sole purpose of generating feedback and guidance
-        for your personal awareness.\n\n
+        We collect your account details, assessment responses, and interactions with the ACC Care AI Chatbot solely to provide you with relevant guidance and support. All information is stored securely on our protected servers and is never shared with third parties without your explicit permission.\n\n
 
-        Your participation is entirely voluntary. You may choose not to use the app or
-        discontinue its use at any time without penalty. No personally identifiable
-        information will be collected or transmitted without your explicit permission.
-        The data entered in this app will not be shared with any third party, except if
-        you choose to export or disclose it yourself.\n\n
+        Your participation is entirely voluntary. You may discontinue use at any time. You also have the right to request the deletion of your personal data, including your account and assessment scores, directly through the app settings or by contacting the administrator.\n\n
 
-        Please note that this application is not a substitute for professional medical
-        advice, diagnosis, or treatment. If you are experiencing severe distress, suicidal
-        thoughts, or a mental health emergency, it is important that you immediately
-        contact a qualified mental health professional or call local emergency services.\n\n
+        Medical Disclaimer: ACC Care is designed for educational and self-awareness purposes. It is not a diagnostic tool and does not substitute for professional medical advice, diagnosis, or treatment. If you are experiencing a mental health emergency, please contact a qualified professional or local emergency services immediately.\n\n
 
-        By tapping “I Agree,” you acknowledge that you have read and
-        understood this consent statement, that you voluntarily agree to use the app, and
-        that you consent to the collection, storage, and use of your responses as described above.
+        By tapping \"I Agree\", you acknowledge that you have read this consent statement, voluntarily agree to use the app, and consent to the collection and use of your data as described above.
     </string>
     <string name="survey_intro">We appreciate your feedback. Please complete the following usability survey.</string>
     <string name="guidance_info">Contact to Guidance Coming Soon...</string>

@@ -263,10 +263,52 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) { true }
     }
 
+    // ✨ UPDATED: Triggers the new modal instead of an Activity
     private fun checkConsentAndStartAssessment() {
         val accepted = getSharedPreferences("health_prefs", MODE_PRIVATE).getBoolean("assessment_consent_accepted", false)
-        if (!accepted) startActivity(Intent(this, ConsentActivity::class.java).apply { putExtra("type", "assessment") })
-        else startActivity(Intent(this, AssessmentIntroActivity::class.java))
+        if (!accepted) {
+            showConsentModal()
+        } else {
+            startActivity(Intent(this, AssessmentIntroActivity::class.java))
+        }
+    }
+
+    // ✨ NEW: The logic for rendering the dialog_consent.xml modal
+    private fun showConsentModal() {
+        val dialog = android.app.Dialog(this)
+        dialog.setContentView(R.layout.dialog_consent)
+
+        // Transparent background so the rounded card corners show
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+        // Set width to 90% of the screen width
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.9).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        // Prevent clicking outside to cancel; forces a button press
+        dialog.setCancelable(false)
+
+        val cbNeverShow = dialog.findViewById<android.widget.CheckBox>(R.id.cbNeverShow)
+        cbNeverShow.visibility = View.VISIBLE // Make checkbox visible for assessments
+
+        dialog.findViewById<MaterialButton>(R.id.btnDisagreeConsent).setOnClickListener {
+            dialog.dismiss()
+            Toast.makeText(this, "Consent is required to begin the assessment.", Toast.LENGTH_SHORT).show()
+        }
+
+        dialog.findViewById<MaterialButton>(R.id.btnAcceptConsent).setOnClickListener {
+            // If they checked the box, save it so they don't see it next time
+            if (cbNeverShow.isChecked) {
+                getSharedPreferences("health_prefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("assessment_consent_accepted", true)
+                    .apply()
+            }
+            dialog.dismiss()
+
+            // Proceed to the assessment
+            startActivity(Intent(this, AssessmentIntroActivity::class.java))
+        }
+
+        dialog.show()
     }
 
     private fun showWeeklyLimitAlert(lastDateString: String?) {
