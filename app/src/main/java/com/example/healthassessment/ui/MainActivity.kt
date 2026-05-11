@@ -1,5 +1,7 @@
 package com.example.healthassessment.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -7,19 +9,27 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen // ✨ NEW: Splash Screen Import
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.healthassessment.R
 import com.example.healthassessment.data.DatabaseHelper
 import com.example.healthassessment.data.network.RetrofitClient
 import com.example.healthassessment.databinding.ActivityMainBinding
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,13 +44,54 @@ class MainActivity : BaseActivity() {
     private lateinit var toggle: ActionBarDrawerToggle
     private lateinit var dbHelper: DatabaseHelper
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // ✨ NEW: This MUST be called before super.onCreate() to trigger the aesthetic animation
-        val splashScreen = installSplashScreen()
+    // Flag to track if the dashboard is loading for the first time
+    private var isFirstLoad = true
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // 👇 FLAWLESS EDGE-TO-EDGE FIX FOR COORDINATOR LAYOUT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.statusBarColor = Color.TRANSPARENT
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.mainContentContainer) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val density = resources.displayMetrics.density
+
+            // 1. Push Menu Button down safely
+            val btnMenu = findViewById<View>(R.id.btnMenu)
+            val menuParams = btnMenu.layoutParams as ViewGroup.MarginLayoutParams
+            menuParams.topMargin = (28 * density).toInt() + systemBars.top
+            btnMenu.layoutParams = menuParams
+
+            // 2. Push Info Button down safely
+            val btnInfo = findViewById<View>(R.id.btnInfoMain)
+            val infoParams = btnInfo.layoutParams as ViewGroup.MarginLayoutParams
+            infoParams.topMargin = (28 * density).toInt() + systemBars.top
+            btnInfo.layoutParams = infoParams
+
+            // 3. Push Chat FAB up safely
+            val fab = findViewById<View>(R.id.fabChat)
+            val fabParams = fab.layoutParams as ViewGroup.MarginLayoutParams
+            fabParams.bottomMargin = (24 * density).toInt() + systemBars.bottom
+            fab.layoutParams = fabParams
+
+            // 4. Safely pad the ScrollView so your content doesn't get hidden behind bottom bars
+            val scrollView = findViewById<View>(R.id.scroll_view)
+            scrollView.setPadding(
+                scrollView.paddingLeft,
+                (85 * density).toInt() + systemBars.top,
+                scrollView.paddingRight,
+                (90 * density).toInt() + systemBars.bottom
+            )
+
+            insets
+        }
+        // 👆 END OF EDGE-TO-EDGE FIX
 
         val updateManager = UpdateManager(this)
         updateManager.checkForUpdates()
@@ -51,12 +102,10 @@ class MainActivity : BaseActivity() {
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
 
-        // ✨ AESTHETIC PARALLAX PUSH EFFECT
         binding.drawerLayout.setScrimColor(Color.parseColor("#20000000"))
         binding.drawerLayout.addDrawerListener(object : androidx.drawerlayout.widget.DrawerLayout.SimpleDrawerListener() {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
                 super.onDrawerSlide(drawerView, slideOffset)
-                // Pushes the main content to the right as the drawer opens
                 binding.mainContentContainer.translationX = drawerView.width * slideOffset * 0.8f
             }
             override fun onDrawerClosed(drawerView: View) {
@@ -69,19 +118,22 @@ class MainActivity : BaseActivity() {
         setupListeners()
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateUserInterface()
+        loadDashboardData()
+    }
+
     private fun updateUserInterface() {
         val userId = sessionManager.getUserId()
         val token = sessionManager.getToken()
 
-        // Always show the container
         binding.logoutContainer.visibility = View.VISIBLE
 
-        // DYNAMIC UI: User vs Guest State
         if (!token.isNullOrEmpty()) {
-            // --- LOGGED IN STATE ---
             binding.btnLogoutCustom.apply {
                 text = "Sign Out"
-                setTextColor(Color.parseColor("#D32F2F")) // Professional Red
+                setTextColor(Color.parseColor("#D32F2F"))
                 backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
                 strokeWidth = 3
                 strokeColor = ColorStateList.valueOf(Color.parseColor("#F0F0F0"))
@@ -89,7 +141,6 @@ class MainActivity : BaseActivity() {
                 iconTint = ColorStateList.valueOf(Color.parseColor("#D32F2F"))
             }
         } else {
-            // --- GUEST STATE ---
             binding.btnLogoutCustom.apply {
                 text = "Log In / Register"
                 setTextColor(Color.WHITE)
@@ -101,25 +152,18 @@ class MainActivity : BaseActivity() {
         }
 
         val userName = if (userId != -1L) dbHelper.getUsername(userId) else null
-
-        // 1. The Big Header Text is ALWAYS just the greeting now
         binding.welcomeText.text = getDynamicGreeting()
 
-        // 2. The Oval Badge is ALWAYS visible, but the text adapts
         binding.badgeGuestMode.visibility = View.VISIBLE
         if (!userName.isNullOrEmpty()) {
-            binding.tvUserBadgeText.text = userName.uppercase()
+            findViewById<TextView>(R.id.tvUserBadgeText).text = userName.uppercase()
         } else {
-            binding.tvUserBadgeText.text = "GUEST MODE"
+            findViewById<TextView>(R.id.tvUserBadgeText).text = "GUEST MODE"
         }
 
-        // Update Navigation Drawer Header
         val headerView = binding.navView.getHeaderView(0)
-
-        // Use a default text if the userName is null, so it doesn't look completely empty for guests
         headerView.findViewById<TextView>(R.id.tvNavUsername)?.text = userName ?: "Welcome!"
 
-        // Settings Icon Logic in Header
         headerView.findViewById<ImageView>(R.id.imgSettingsHeader)?.setOnClickListener {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
             if (sessionManager.getToken().isNullOrEmpty()) {
@@ -127,6 +171,236 @@ class MainActivity : BaseActivity() {
             } else {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
+        }
+    }
+
+    // --- Elegant Loading & Crossfade Animations ---
+    private fun showLoadingState() {
+        if (!isFirstLoad) return
+
+        findViewById<View>(R.id.layout_loading).visibility = View.VISIBLE
+        findViewById<View>(R.id.layout_dashboard).visibility = View.GONE
+        findViewById<View>(R.id.layout_no_assessment).visibility = View.GONE
+    }
+
+    private fun crossfadeToView(viewToShow: View) {
+        if (!isFirstLoad) {
+            findViewById<View>(R.id.layout_loading).visibility = View.GONE
+            findViewById<View>(R.id.layout_dashboard).visibility = if (viewToShow.id == R.id.layout_dashboard) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.layout_no_assessment).visibility = if (viewToShow.id == R.id.layout_no_assessment) View.VISIBLE else View.GONE
+            return
+        }
+
+        val loadingView = findViewById<View>(R.id.layout_loading)
+
+        viewToShow.alpha = 0f
+        viewToShow.visibility = View.VISIBLE
+
+        viewToShow.animate()
+            .alpha(1f)
+            .setDuration(400)
+            .setListener(null)
+
+        loadingView.animate()
+            .alpha(0f)
+            .setDuration(300)
+            .setListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    loadingView.visibility = View.GONE
+                }
+            })
+
+        isFirstLoad = false
+    }
+
+    private fun getOverallHealthScore(phq9: Int, gad7: Int): Int {
+        val phq9Penalty = (phq9.toFloat() / 27f) * 100f
+        val gad7Penalty = (gad7.toFloat() / 21f) * 100f
+        val moodScore = (100f - phq9Penalty).toInt().coerceIn(0, 100)
+        val stressScore = (100f - gad7Penalty).toInt().coerceIn(0, 100)
+        val sleepScore = (100f - (phq9Penalty * 0.8f) - (gad7Penalty * 0.2f)).toInt().coerceIn(0, 100)
+        val energyScore = (100f - (phq9Penalty * 0.9f)).toInt().coerceIn(0, 100)
+        return (moodScore + stressScore + sleepScore + energyScore) / 4
+    }
+
+    private fun formatGraphDate(dateString: String?): String {
+        if (dateString == null) return "..."
+        return try {
+            val formatIn = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+            val formatOut = SimpleDateFormat("MMM d", Locale.US)
+            val date = formatIn.parse(dateString)
+            if (date != null) formatOut.format(date) else "..."
+        } catch (e: Exception) { "..." }
+    }
+
+    private fun loadDashboardData() {
+        val token = sessionManager.getToken()
+        val layoutDashboard = findViewById<View>(R.id.layout_dashboard)
+        val layoutNoAssessment = findViewById<View>(R.id.layout_no_assessment)
+        val subtext = findViewById<TextView>(R.id.tvSubtext)
+
+        showLoadingState()
+
+        if (token.isNullOrEmpty()) {
+            subtext.text = "Take a moment for yourself. You're not alone."
+            crossfadeToView(layoutNoAssessment)
+            return
+        }
+
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    RetrofitClient.api.getMyAssessments("Bearer $token")
+                }
+
+                if (response.isSuccessful && response.body() != null) {
+                    val history = response.body()!!
+                    if (history.isNotEmpty()) {
+                        subtext.text = "Here's your assessment summary."
+                        val latest = history[0]
+
+                        try {
+                            val phq9Value = latest.javaClass.getMethod("getPhq9_score").invoke(latest) as? Int ?: 0
+                            val gad7Value = latest.javaClass.getMethod("getGad7_score").invoke(latest) as? Int ?: 0
+
+                            findViewById<TextView>(R.id.tvPhq9Score).text = "$phq9Value"
+                            findViewById<TextView>(R.id.tvGad7Score).text = "$gad7Value"
+                            findViewById<TextView>(R.id.tvPhq9Severity).text = getSeverityString(phq9Value, isPhq9 = true)
+                            findViewById<TextView>(R.id.tvGad7Severity).text = getSeverityString(gad7Value, isPhq9 = false)
+
+                            val todayOverall = getOverallHealthScore(phq9Value, gad7Value)
+
+                            findViewById<CircularProgressIndicator>(R.id.progressOverall).progress = todayOverall
+                            findViewById<TextView>(R.id.tvOverallScore).text = "$todayOverall"
+
+                            val statusText = when {
+                                todayOverall >= 80 -> "Excellent 🌟"
+                                todayOverall >= 60 -> "Fair 🌿"
+                                todayOverall >= 40 -> "Needs Attention ⚠️"
+                                else -> "Struggling 🌧️"
+                            }
+                            findViewById<TextView>(R.id.tvOverallLabel).text = statusText
+
+                            val tvWhatThisMeansDesc = findViewById<TextView>(R.id.tvWhatThisMeansDesc)
+                            val tvWhatThisMeansPill = findViewById<TextView>(R.id.tvWhatThisMeansPill)
+
+                            if (tvWhatThisMeansDesc != null && tvWhatThisMeansPill != null) {
+                                if (todayOverall >= 80) {
+                                    tvWhatThisMeansDesc.text = "Your results look fantastic! You are managing your mental well-being effectively right now."
+                                    tvWhatThisMeansPill.text = "You're doing great!\nKeep up the good work."
+                                } else if (todayOverall >= 50) {
+                                    tvWhatThisMeansDesc.text = "You are doing okay, but you might be experiencing some mild stress or fatigue. Make sure to take breaks."
+                                    tvWhatThisMeansPill.text = "Take a deep breath.\nYou're doing your best."
+                                } else {
+                                    tvWhatThisMeansDesc.text = "Your results suggest you may be facing some emotional challenges. It's okay to prioritize your health right now."
+                                    tvWhatThisMeansPill.text = "It's okay to not be okay.\nYou're not alone."
+                                }
+                            }
+
+                            val phq9Penalty = (phq9Value.toFloat() / 27f) * 100f
+                            val gad7Penalty = (gad7Value.toFloat() / 21f) * 100f
+
+                            val calcMood = (100f - phq9Penalty).toInt().coerceIn(0, 100)
+                            val calcStress = (100f - gad7Penalty).toInt().coerceIn(0, 100)
+                            val calcSleep = (100f - (phq9Penalty * 0.8f) - (gad7Penalty * 0.2f)).toInt().coerceIn(0, 100)
+                            val calcEnergy = (100f - (phq9Penalty * 0.9f)).toInt().coerceIn(0, 100)
+
+                            findViewById<ProgressBar>(R.id.progressMood).progress = calcMood
+                            findViewById<TextView>(R.id.tvMoodScore).text = "$calcMood"
+
+                            findViewById<ProgressBar>(R.id.progressStress).progress = calcStress
+                            findViewById<TextView>(R.id.tvStressScore).text = "$calcStress"
+
+                            findViewById<ProgressBar>(R.id.progressSleep).progress = calcSleep
+                            findViewById<TextView>(R.id.tvSleepScore).text = "$calcSleep"
+
+                            findViewById<ProgressBar>(R.id.progressEnergy).progress = calcEnergy
+                            findViewById<TextView>(R.id.tvEnergyScore).text = "$calcEnergy"
+
+                            findViewById<TextView>(R.id.tvGraphScoreToday).text = "$todayOverall"
+                            var oldestScore = todayOverall
+
+                            if (history.size > 1) {
+                                findViewById<View>(R.id.layoutPoint1).visibility = View.VISIBLE
+                                val phq = history[1].javaClass.getMethod("getPhq9_score").invoke(history[1]) as? Int ?: 0
+                                val gad = history[1].javaClass.getMethod("getGad7_score").invoke(history[1]) as? Int ?: 0
+                                val dateStr = history[1].javaClass.getMethod("getCreated_at").invoke(history[1]) as? String
+                                val score = getOverallHealthScore(phq, gad)
+                                oldestScore = score
+                                findViewById<TextView>(R.id.tvGraphScore1).text = "$score"
+                                findViewById<TextView>(R.id.tvGraphDate1).text = formatGraphDate(dateStr)
+                            }
+
+                            if (history.size > 2) {
+                                findViewById<View>(R.id.layoutPoint2).visibility = View.VISIBLE
+                                findViewById<View>(R.id.linePoint2).visibility = View.VISIBLE
+                                val phq = history[2].javaClass.getMethod("getPhq9_score").invoke(history[2]) as? Int ?: 0
+                                val gad = history[2].javaClass.getMethod("getGad7_score").invoke(history[2]) as? Int ?: 0
+                                val dateStr = history[2].javaClass.getMethod("getCreated_at").invoke(history[2]) as? String
+                                val score = getOverallHealthScore(phq, gad)
+                                oldestScore = score
+                                findViewById<TextView>(R.id.tvGraphScore2).text = "$score"
+                                findViewById<TextView>(R.id.tvGraphDate2).text = formatGraphDate(dateStr)
+                            }
+
+                            if (history.size > 3) {
+                                findViewById<View>(R.id.layoutPoint3).visibility = View.VISIBLE
+                                findViewById<View>(R.id.linePoint3).visibility = View.VISIBLE
+                                val phq = history[3].javaClass.getMethod("getPhq9_score").invoke(history[3]) as? Int ?: 0
+                                val gad = history[3].javaClass.getMethod("getGad7_score").invoke(history[3]) as? Int ?: 0
+                                val dateStr = history[3].javaClass.getMethod("getCreated_at").invoke(history[3]) as? String
+                                val score = getOverallHealthScore(phq, gad)
+                                oldestScore = score
+                                findViewById<TextView>(R.id.tvGraphScore3).text = "$score"
+                                findViewById<TextView>(R.id.tvGraphDate3).text = formatGraphDate(dateStr)
+                            }
+
+                            val improvementCard = findViewById<MaterialCardView>(R.id.cardImprovement)
+                            val tvImprovement = findViewById<TextView>(R.id.tvImprovementText)
+
+                            if (history.size > 1) {
+                                improvementCard.visibility = View.VISIBLE
+                                val diff = todayOverall - oldestScore
+                                if (diff > 0) {
+                                    tvImprovement.text = "You've improved $diff points! Keep going!"
+                                    tvImprovement.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
+                                } else if (diff < 0) {
+                                    tvImprovement.text = "You dropped ${-diff} points. Be kind to yourself."
+                                    tvImprovement.setTextColor(Color.parseColor("#E65100"))
+                                } else {
+                                    tvImprovement.text = "You're holding steady. Consistency is key!"
+                                    tvImprovement.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
+                                }
+                            } else {
+                                improvementCard.visibility = View.INVISIBLE
+                            }
+
+                        } catch (e: Exception) { e.printStackTrace() }
+
+                        crossfadeToView(layoutDashboard)
+                    } else {
+                        subtext.text = "Take a moment for yourself. You're not alone."
+                        crossfadeToView(layoutNoAssessment)
+                    }
+                } else {
+                    subtext.text = "Take a moment for yourself. You're not alone."
+                    crossfadeToView(layoutNoAssessment)
+                }
+            } catch (e: Exception) {
+                subtext.text = "Take a moment for yourself. You're not alone."
+                crossfadeToView(layoutNoAssessment)
+            }
+        }
+    }
+
+    private fun getSeverityString(score: Int, isPhq9: Boolean): String {
+        val suffix = if (isPhq9) "Depression" else "Anxiety"
+        return when {
+            score <= 4 -> "Minimal $suffix"
+            score <= 9 -> "Mild $suffix"
+            score <= 14 -> "Moderate $suffix"
+            score <= 19 -> "Moderately Severe $suffix"
+            else -> "Severe $suffix"
         }
     }
 
@@ -140,10 +414,18 @@ class MainActivity : BaseActivity() {
     }
 
     private fun setupListeners() {
-        binding.btnMenu.setOnClickListener { binding.drawerLayout.openDrawer(GravityCompat.START) }
+        findViewById<View>(R.id.btnMenu)?.setOnClickListener {
+            binding.drawerLayout.openDrawer(GravityCompat.START)
+        }
 
-        // ✨ NEW: Handle Info button click to show About Dialog
-        binding.btnInfoMain.setOnClickListener { showAboutDialog() }
+        findViewById<View>(R.id.btnInfoMain)?.setOnClickListener {
+            showAboutDialog()
+        }
+
+        findViewById<View>(R.id.tvViewHistory)?.setOnClickListener {
+            if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must be logged in to view history.")
+            else startActivity(Intent(this, HistoryActivity::class.java))
+        }
 
         binding.btnLogoutCustom.setOnClickListener {
             if (!sessionManager.getToken().isNullOrEmpty()) {
@@ -152,12 +434,11 @@ class MainActivity : BaseActivity() {
                 startActivity(Intent(this, AuthActivity::class.java))
                 finish()
             } else {
-                // Just send them to login without finishing
                 startActivity(Intent(this, AuthActivity::class.java))
             }
         }
 
-        binding.btnGetStarted.setOnClickListener {
+        findViewById<View>(R.id.btnGetStarted)?.setOnClickListener {
             if (sessionManager.getToken().isNullOrEmpty()) {
                 showLoginAlert("You must log in to take an assessment.")
             } else {
@@ -179,7 +460,6 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    // ✨ NEW: Function to inflate and show your About Dialog
     private fun showAboutDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_about_app, null)
         val dialog = AlertDialog.Builder(this)
@@ -188,7 +468,6 @@ class MainActivity : BaseActivity() {
 
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        // Try to fetch app version dynamically, default to 1.0.0 if failed
         val versionText = dialogView.findViewById<TextView>(R.id.tvAppVersion)
         try {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
@@ -208,7 +487,10 @@ class MainActivity : BaseActivity() {
 
     private fun handleNavigationItem(item: MenuItem) {
         when (item.itemId) {
-            R.id.nav_assessment -> binding.btnGetStarted.performClick()
+            R.id.nav_assessment -> {
+                if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must log in to take an assessment.")
+                else checkAssessmentEligibility()
+            }
             R.id.nav_chat -> binding.fabChat.performClick()
             R.id.nav_history -> {
                 if (sessionManager.getToken().isNullOrEmpty()) showLoginAlert("You must be logged in to view history.")
@@ -226,7 +508,6 @@ class MainActivity : BaseActivity() {
     }
 
     private fun checkAssessmentEligibility() {
-        binding.btnGetStarted.isEnabled = false
         val token = sessionManager.getToken()
 
         CoroutineScope(Dispatchers.Main).launch {
@@ -237,18 +518,17 @@ class MainActivity : BaseActivity() {
 
                 if (response.isSuccessful && response.body() != null) {
                     val history = response.body()!!
-                    if (history.isEmpty() || canTakeAssessment(history[0].created_at)) {
+                    if (history.isEmpty() || canTakeAssessment(history[0].javaClass.getMethod("getCreated_at").invoke(history[0]) as? String)) {
                         checkConsentAndStartAssessment()
                     } else {
-                        showWeeklyLimitAlert(history[0].created_at)
+                        val lastDateStr = history[0].javaClass.getMethod("getCreated_at").invoke(history[0]) as? String
+                        showWeeklyLimitAlert(lastDateStr)
                     }
                 } else {
                     checkConsentAndStartAssessment()
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@MainActivity, "Connection Error", Toast.LENGTH_SHORT).show()
-            } finally {
-                binding.btnGetStarted.isEnabled = true
             }
         }
     }
@@ -263,7 +543,6 @@ class MainActivity : BaseActivity() {
         } catch (e: Exception) { true }
     }
 
-    // ✨ UPDATED: Triggers the new modal instead of an Activity
     private fun checkConsentAndStartAssessment() {
         val accepted = getSharedPreferences("health_prefs", MODE_PRIVATE).getBoolean("assessment_consent_accepted", false)
         if (!accepted) {
@@ -273,21 +552,15 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    // ✨ NEW: The logic for rendering the dialog_consent.xml modal
     private fun showConsentModal() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(R.layout.dialog_consent)
-
-        // Transparent background so the rounded card corners show
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
-        // Set width to 90% of the screen width
         dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.9).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
-
-        // Prevent clicking outside to cancel; forces a button press
         dialog.setCancelable(false)
 
         val cbNeverShow = dialog.findViewById<android.widget.CheckBox>(R.id.cbNeverShow)
-        cbNeverShow.visibility = View.VISIBLE // Make checkbox visible for assessments
+        cbNeverShow.visibility = View.VISIBLE
 
         dialog.findViewById<MaterialButton>(R.id.btnDisagreeConsent).setOnClickListener {
             dialog.dismiss()
@@ -295,7 +568,6 @@ class MainActivity : BaseActivity() {
         }
 
         dialog.findViewById<MaterialButton>(R.id.btnAcceptConsent).setOnClickListener {
-            // If they checked the box, save it so they don't see it next time
             if (cbNeverShow.isChecked) {
                 getSharedPreferences("health_prefs", MODE_PRIVATE)
                     .edit()
@@ -303,11 +575,8 @@ class MainActivity : BaseActivity() {
                     .apply()
             }
             dialog.dismiss()
-
-            // Proceed to the assessment
             startActivity(Intent(this, AssessmentIntroActivity::class.java))
         }
-
         dialog.show()
     }
 
@@ -330,10 +599,5 @@ class MainActivity : BaseActivity() {
         }
         dialogView.findViewById<View>(R.id.btnDialogCancel).setOnClickListener { dialog.dismiss() }
         dialog.show()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateUserInterface()
     }
 }

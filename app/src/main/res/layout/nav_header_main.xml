@@ -14,8 +14,8 @@
         android:backgroundTint="#15FFFFFF"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:layout_marginEnd="-60dp"
-        android:layout_marginTop="-80dp"/>
+        android:layout_marginEnd="-70dp"
+        android:layout_marginTop="-60dp"/>
 
     <View
         android:layout_width="140dp"
@@ -34,7 +34,7 @@
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="50dp"
         android:layout_marginEnd="24dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -48,7 +48,8 @@
             android:focusable="true"
             android:padding="11dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@android:color/white" />
+            app:tint="@android:color/white"
+            />
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView

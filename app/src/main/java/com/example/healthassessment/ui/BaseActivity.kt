@@ -15,8 +15,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 open class BaseActivity : AppCompatActivity() {
 
@@ -41,18 +39,8 @@ open class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         sessionManager = SessionManager(this)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-
-            // Apply padding to the entire activity content
-            view.setPadding(
-                systemBars.left,
-                systemBars.top,
-                systemBars.right,
-                systemBars.bottom
-            )
-            insets
-        }
+        // DELETED the global WindowInsetsCompat block here because it was
+        // forcing every screen in your app to have black bars at the top and bottom!
     }
 
     override fun onResume() {
@@ -142,7 +130,6 @@ open class BaseActivity : AppCompatActivity() {
         val chatPrefs = getSharedPreferences("acc_chat_prefs", Context.MODE_PRIVATE)
         chatPrefs.edit().clear().apply()
 
-        // ✅ BUG FIX: Changed LoginActivity to AuthActivity to match your new modal structure!
         val intent = Intent(this, AuthActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)

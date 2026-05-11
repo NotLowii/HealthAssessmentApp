@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Theme.HealthAssessment" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/purple_500</item>
         <item name="colorPrimaryVariant">@color/purple_700</item>
         <item name="colorSecondary">@color/teal_200</item>
+
         <item name="android:statusBarColor" tools:targetApi="l">@color/purple_700</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
     </style>
-
 
     <style name="CenteredHelperText" parent="TextAppearance.Design.HelperText">
         <item name="android:textAlignment">center</item>
@@ -24,11 +23,9 @@
         <item name="cornerSize">28dp</item>
     </style>
 
-
     <style name="CircleImage">
         <item name="cornerSize">50%</item>
     </style>
-
 
     <style name="NavPillShape">
         <item name="cornerFamily">rounded</item>
@@ -39,9 +36,6 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">15sp</item>
     </style>
-
-
-    <!-- Logo Animation -->
 
     <style name="Theme.SplashTransparent" parent="Theme.AppCompat.Light.NoActionBar" tools:targetApi="31">
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
