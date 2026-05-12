@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Connecting Lines -->
+    <path
+        android:strokeWidth="1.5"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M 4,16 L 10,12 L 15,14 L 21,7"/>
+    <!-- Data Points (Perfect Circles) -->
+    <path android:fillColor="#000000" android:pathData="M 4,16 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0"/>
+    <path android:fillColor="#000000" android:pathData="M 10,12 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0"/>
+    <path android:fillColor="#000000" android:pathData="M 15,14 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0"/>
+    <path android:fillColor="#000000" android:pathData="M 21,7 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0"/>
+</vector>

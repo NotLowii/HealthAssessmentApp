@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -223,14 +222,23 @@ class MainActivity : BaseActivity() {
         return (moodScore + stressScore + sleepScore + energyScore) / 4
     }
 
+    // 👇 FIXED AND ROBUST DATE PARSER
     private fun formatGraphDate(dateString: String?): String {
-        if (dateString == null) return "..."
+        if (dateString.isNullOrEmpty()) return "..."
         return try {
-            val formatIn = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+            val cleanDate = if (dateString.contains("T")) {
+                dateString.substringBefore("T")
+            } else {
+                dateString.substringBefore(" ")
+            }
+
+            val formatIn = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             val formatOut = SimpleDateFormat("MMM d", Locale.US)
-            val date = formatIn.parse(dateString)
+            val date = formatIn.parse(cleanDate)
             if (date != null) formatOut.format(date) else "..."
-        } catch (e: Exception) { "..." }
+        } catch (e: Exception) {
+            "..."
+        }
     }
 
     private fun loadDashboardData() {
@@ -273,13 +281,36 @@ class MainActivity : BaseActivity() {
                             findViewById<CircularProgressIndicator>(R.id.progressOverall).progress = todayOverall
                             findViewById<TextView>(R.id.tvOverallScore).text = "$todayOverall"
 
-                            val statusText = when {
-                                todayOverall >= 80 -> "Excellent 🌟"
-                                todayOverall >= 60 -> "Fair 🌿"
-                                todayOverall >= 40 -> "Needs Attention ⚠️"
-                                else -> "Struggling 🌧️"
+                            val tvOverallLabel = findViewById<TextView>(R.id.tvOverallLabel)
+                            val ivOverallIcon = findViewById<ImageView>(R.id.ivOverallIcon)
+
+
+                            when {
+                                todayOverall >= 80 -> {
+                                    tvOverallLabel.text = "Excellent"
+                                    tvOverallLabel.setTextColor(Color.parseColor("#4CAF50"))
+                                    ivOverallIcon.setImageResource(R.drawable.ic_sparkles)
+                                    ivOverallIcon.setColorFilter(Color.parseColor("#4CAF50"))
+                                }
+                                todayOverall >= 60 -> {
+                                    tvOverallLabel.text = "Fair"
+                                    tvOverallLabel.setTextColor(Color.parseColor("#FFB300"))
+                                    ivOverallIcon.setImageResource(R.drawable.ic_leaf)
+                                    ivOverallIcon.setColorFilter(Color.parseColor("#FFB300"))
+                                }
+                                todayOverall >= 40 -> {
+                                    tvOverallLabel.text = "Needs Attention"
+                                    tvOverallLabel.setTextColor(Color.parseColor("#F57C00"))
+                                    ivOverallIcon.setImageResource(R.drawable.ic_warning_alert)
+                                    ivOverallIcon.setColorFilter(Color.parseColor("#F57C00"))
+                                }
+                                else -> {
+                                    tvOverallLabel.text = "Struggling"
+                                    tvOverallLabel.setTextColor(Color.parseColor("#E53935"))
+                                    ivOverallIcon.setImageResource(R.drawable.ic_cloud_rain)
+                                    ivOverallIcon.setColorFilter(Color.parseColor("#E53935"))
+                                }
                             }
-                            findViewById<TextView>(R.id.tvOverallLabel).text = statusText
 
                             val tvWhatThisMeansDesc = findViewById<TextView>(R.id.tvWhatThisMeansDesc)
                             val tvWhatThisMeansPill = findViewById<TextView>(R.id.tvWhatThisMeansPill)
@@ -317,6 +348,7 @@ class MainActivity : BaseActivity() {
                             findViewById<ProgressBar>(R.id.progressEnergy).progress = calcEnergy
                             findViewById<TextView>(R.id.tvEnergyScore).text = "$calcEnergy"
 
+                            // 👇 FIXED HISTORY GRAPH & COLORS
                             findViewById<TextView>(R.id.tvGraphScoreToday).text = "$todayOverall"
                             var oldestScore = todayOverall
 
@@ -333,7 +365,10 @@ class MainActivity : BaseActivity() {
 
                             if (history.size > 2) {
                                 findViewById<View>(R.id.layoutPoint2).visibility = View.VISIBLE
-                                findViewById<View>(R.id.linePoint2).visibility = View.VISIBLE
+                                val linePoint2 = findViewById<View>(R.id.linePoint2)
+                                linePoint2.visibility = View.VISIBLE
+                                linePoint2.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
+
                                 val phq = history[2].javaClass.getMethod("getPhq9_score").invoke(history[2]) as? Int ?: 0
                                 val gad = history[2].javaClass.getMethod("getGad7_score").invoke(history[2]) as? Int ?: 0
                                 val dateStr = history[2].javaClass.getMethod("getCreated_at").invoke(history[2]) as? String
@@ -345,7 +380,10 @@ class MainActivity : BaseActivity() {
 
                             if (history.size > 3) {
                                 findViewById<View>(R.id.layoutPoint3).visibility = View.VISIBLE
-                                findViewById<View>(R.id.linePoint3).visibility = View.VISIBLE
+                                val linePoint3 = findViewById<View>(R.id.linePoint3)
+                                linePoint3.visibility = View.VISIBLE
+                                linePoint3.setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
+
                                 val phq = history[3].javaClass.getMethod("getPhq9_score").invoke(history[3]) as? Int ?: 0
                                 val gad = history[3].javaClass.getMethod("getGad7_score").invoke(history[3]) as? Int ?: 0
                                 val dateStr = history[3].javaClass.getMethod("getCreated_at").invoke(history[3]) as? String
@@ -358,17 +396,18 @@ class MainActivity : BaseActivity() {
                             val improvementCard = findViewById<MaterialCardView>(R.id.cardImprovement)
                             val tvImprovement = findViewById<TextView>(R.id.tvImprovementText)
 
+                            // 👇 FIXED IMPROVEMENT TEXT 3-LINE FORMATTING
                             if (history.size > 1) {
                                 improvementCard.visibility = View.VISIBLE
                                 val diff = todayOverall - oldestScore
                                 if (diff > 0) {
-                                    tvImprovement.text = "You've improved $diff points! Keep going!"
+                                    tvImprovement.text = "You've improved\n$diff points this month!\nKeep going!"
                                     tvImprovement.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
                                 } else if (diff < 0) {
-                                    tvImprovement.text = "You dropped ${-diff} points. Be kind to yourself."
+                                    tvImprovement.text = "Your score dropped\n${-diff} points this month.\nBe kind to yourself."
                                     tvImprovement.setTextColor(Color.parseColor("#E65100"))
                                 } else {
-                                    tvImprovement.text = "You're holding steady. Consistency is key!"
+                                    tvImprovement.text = "You're holding steady\nthis month!\nConsistency is key."
                                     tvImprovement.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.purple_700))
                                 }
                             } else {

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Central Stem -->
+    <path
+        android:strokeWidth="1.5"
+        android:strokeColor="#000000"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M12,22 L12,9"/>
+
+    <!-- Top Center Leaf -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M12,2 A 5,5 0 0,1 12,10 A 5,5 0 0,1 12,2 Z"/>
+
+    <!-- Right Leaf 1 -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M20,6 A 6,6 0 0,1 12,12 A 6,6 0 0,1 20,6 Z"/>
+
+    <!-- Left Leaf 1 -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M4,6 A 6,6 0 0,0 12,12 A 6,6 0 0,0 4,6 Z"/>
+
+    <!-- Right Leaf 2 -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M19,13 A 6,6 0 0,1 12,18 A 6,6 0 0,1 19,13 Z"/>
+
+    <!-- Left Leaf 2 -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M5,13 A 6,6 0 0,0 12,18 A 6,6 0 0,0 5,13 Z"/>
+
+</vector>
