@@ -222,7 +222,7 @@ class MainActivity : BaseActivity() {
         return (moodScore + stressScore + sleepScore + energyScore) / 4
     }
 
-    // 👇 FIXED AND ROBUST DATE PARSER
+
     private fun formatGraphDate(dateString: String?): String {
         if (dateString.isNullOrEmpty()) return "..."
         return try {
@@ -348,7 +348,7 @@ class MainActivity : BaseActivity() {
                             findViewById<ProgressBar>(R.id.progressEnergy).progress = calcEnergy
                             findViewById<TextView>(R.id.tvEnergyScore).text = "$calcEnergy"
 
-                            // 👇 FIXED HISTORY GRAPH & COLORS
+
                             findViewById<TextView>(R.id.tvGraphScoreToday).text = "$todayOverall"
                             var oldestScore = todayOverall
 
@@ -396,7 +396,7 @@ class MainActivity : BaseActivity() {
                             val improvementCard = findViewById<MaterialCardView>(R.id.cardImprovement)
                             val tvImprovement = findViewById<TextView>(R.id.tvImprovementText)
 
-                            // 👇 FIXED IMPROVEMENT TEXT 3-LINE FORMATTING
+                            
                             if (history.size > 1) {
                                 improvementCard.visibility = View.VISIBLE
                                 val diff = todayOverall - oldestScore

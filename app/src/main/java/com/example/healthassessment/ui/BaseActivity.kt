@@ -21,7 +21,7 @@ open class BaseActivity : AppCompatActivity() {
     lateinit var sessionManager: SessionManager
 
     // --- SECURE INACTIVITY TIMEOUT LOGIC ---
-    private val INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000L
+    private val INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000L
     private val inactivityHandler = Handler(Looper.getMainLooper())
     private val inactivityRunnable = Runnable {
         if (!sessionManager.getToken().isNullOrEmpty()) {
@@ -47,7 +47,7 @@ open class BaseActivity : AppCompatActivity() {
         super.onResume()
         checkSessionValidity()
 
-        // BACKGROUND SECURITY: Check if they were minimized for more than 30 mins
+        // BACKGROUND SECURITY: Check if they were minimized for more than 10 mins
         val lastActive = sessionManager.prefs.getLong("LAST_ACTIVE_TIME", System.currentTimeMillis())
         if (System.currentTimeMillis() - lastActive > INACTIVITY_TIMEOUT_MS && !sessionManager.getToken().isNullOrEmpty()) {
             Toast.makeText(this, "Session expired. Please log in again for your security.", Toast.LENGTH_LONG).show()

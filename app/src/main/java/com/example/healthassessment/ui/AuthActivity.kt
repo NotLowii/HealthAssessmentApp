@@ -236,6 +236,11 @@ class AuthActivity : AppCompatActivity() {
 
     private fun setupRegisterLogic() {
 
+
+        binding.cbPrivacyPolicy.isClickable = false
+        binding.cbPrivacyPolicy.isFocusable = false
+
+        // Listen for the BottomSheet result to update the checkbox
         supportFragmentManager.setFragmentResultListener("PRIVACY_REQUEST", this) { _, bundle ->
             val didAgree = bundle.getBoolean("DID_AGREE", false)
             binding.cbPrivacyPolicy.isChecked = didAgree
