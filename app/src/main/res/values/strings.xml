@@ -3,17 +3,8 @@
     <string name="app_name">ACC Care Assessment</string>
     <string name="nav_open">Open navigation drawer</string>
     <string name="nav_close">Close navigation drawer</string>
-    <string name="title_login">Login</string>
-    <string name="title_consent">Consent &amp; Introduction</string>
     <string name="menu_assessment">Assessment</string>
-    <string name="menu_chat">Chat with AI</string>
     <string name="menu_guidance">Guidance Office</string>
-    <string name="menu_logout">Logout</string>
-    <string name="button_login">Login</string>
-    <string name="button_accept_consent">Accept &amp; Continue</string>
-    <string name="button_submit_assessment">Submit Assessment</string>
-    <string name="button_send">Send</string>
-    <string name="assessment_intro">! Please answer the following questions to assess your mental health. Select how often you have been bothered by each problem over the last two weeks.</string>
     <string name="consent_text">
         By using ACC Care, an academic capstone project, you are being asked to provide your informed consent. This app administers the PHQ-9 and GAD-7 self-assessment questionnaires to help you better understand trends related to anxiety and depression.\n\n
 
@@ -25,14 +16,4 @@
 
         By tapping \"I Agree\", you acknowledge that you have read this consent statement, voluntarily agree to use the app, and consent to the collection and use of your data as described above.
     </string>
-    <string name="survey_intro">We appreciate your feedback. Please complete the following usability survey.</string>
-    <string name="guidance_info">Contact to Guidance Coming Soon...</string>
-    <string name="phq9_result">PHQ-9 Result: %1$s (Score: %2$d)</string>
-    <string name="gad7_result">GAD-7 Result: %1$s (Score: %2$d)</string>
-    <string name="assessment_saved">Your assessment results have been saved.</string>
-    <string name="error_required_fields">Please answer all questions before submitting.</string>
-    <string name="chat_placeholder">Type your message…</string>
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="nav_welcome_message">Welcome</string>
-    <string name="disagree">I don\t agree</string>
 </resources>

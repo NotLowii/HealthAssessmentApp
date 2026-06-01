@@ -2,9 +2,6 @@
 <resources>
 
 
-
-    <color name="purple_200">#BB86FC</color>
-
     <color name="purple_500">#CC6200EE</color>
 
     <color name="purple_700">#3700B3</color>
@@ -12,21 +9,10 @@
     <color name="colorPrimary">#6200EE</color>
 
     <color name="teal_200">#03DAC5</color>
-    <color name="teal_700">#018786</color>
     <color name="black">#000000</color>
-    <color name="white">#FFFFFF</color>
-    <color name="green_light">#A8E063</color>
-    <color name="green_dark">#388E3C</color>
-    <color name="darker_blue">#2C6B5B</color>
-    <color name="blue">#2196F3</color>
-    <color name="gray">#9E9E9E</color>
-    <color name="red_alert">#D32F2F</color>
 
     <!-- Chat background -->
-    <color name="chat_background">#F5F5F5</color>
-
 
 
     <!-- Input box background -->
-    <color name="chat_input_background">#E0E0E0</color>
 </resources>
